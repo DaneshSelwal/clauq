@@ -1,34 +1,82 @@
 site_name: clauq
+site_description: >-
+  clauq is a Python library for classification uncertainty quantification: conformal prediction sets
+  (LAC, APS, RAPS, SAPS, class-conditional, clustered, RC3P, Multi-CP), spatial uncertainty maps for
+  remote sensing scenes (SACP), ensemble uncertainty and calibration metrics, with Monte-Carlo tests of
+  each stated guarantee.
+site_author: Danesh Selwal
 site_url: https://daneshselwal.github.io/clauq/
-site_description: Prediction sets, spatial uncertainty maps and classifier evaluation in Python.
 repo_url: https://github.com/DaneshSelwal/clauq
 repo_name: DaneshSelwal/clauq
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Danesh Selwal. Apache License 2.0
+
 theme:
   name: material
+  logo: assets/clauq-icon.svg
+  favicon: assets/clauq-icon.png
+  custom_dir: overrides
+  language: en
   features:
-    - content.code.copy
+    - navigation.sections
+    - navigation.top
     - navigation.footer
+    - navigation.indexes
+    - content.code.copy
+    - search.highlight
+    - search.suggest
+    - toc.follow
   palette:
     - scheme: default
-      primary: teal
+      primary: indigo
+      accent: teal
       toggle:
         icon: material/weather-night
         name: Dark mode
     - scheme: slate
-      primary: teal
+      primary: indigo
+      accent: teal
       toggle:
         icon: material/weather-sunny
         name: Light mode
-nav:
-  - Quick start: index.md
-  - Methods and assumptions: methods.md
-  - API reference: api.md
-  - DIAS and 6-Band: study.md
-  - Benchmark: benchmark.md
+  icon:
+    repo: fontawesome/brands/github
+
+extra:
+  keywords: >-
+    clauq, uncertainty quantification, Python library, conformal prediction, prediction sets,
+    classification, LAC, APS, RAPS, SAPS, class-conditional conformal prediction, clustered conformal
+    prediction, RC3P, Multi-CP, spatial-aware conformal prediction, SACP, remote sensing, land use land
+    cover, hyperspectral, ensemble uncertainty, epistemic uncertainty, credal sets, calibration, ECE,
+    AlexNet, GFNet, ViT, scikit-learn
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/DaneshSelwal/clauq
+
 markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
   - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
   - pymdownx.highlight
   - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+
 plugins:
   - search
   - mkdocstrings:
@@ -39,3 +87,39 @@ plugins:
             show_source: false
             show_root_heading: true
             show_signature_annotations: true
+            separate_signature: true
+            members_order: source
+            filters: ["!^_"]
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: guide/installation.md
+      - Quick start: guide/quickstart.md
+      - Choosing a method: guide/choosing.md
+      - Command-line tools: guide/cli.md
+      - Spatial scenes: guide/scenes.md
+  - Methods (theory):
+      - methods/index.md
+      - Conformal foundations: methods/foundations.md
+      - Scores (LAC, APS, RAPS, SAPS): methods/scores.md
+      - Class-wise coverage: methods/conditional.md
+      - Spatial scores (SACP): methods/spatial.md
+      - Multi-head sets (Multi-CP): methods/multi-head.md
+      - Ensembles and credal sets: methods/ensemble.md
+      - Metrics: methods/metrics.md
+  - Use cases:
+      - DIAS and 6-Band replay: study.md
+      - Measuring variation across splits: benchmark.md
+  - API reference:
+      - api/index.md
+      - clauq.conformal: api/conformal.md
+      - clauq.metrics and clauq.benchmark: api/metrics.md
+      - clauq.ensemble: api/ensemble.md
+      - clauq.spatial and clauq.scene: api/spatial.md
+      - clauq.models: api/models.md
+  - Bibliography: bibliography.md
+  - Authors: authors.md
+  - Credits and licenses: credits.md
+  - Changelog: changelog.md
+  - Contributing: contributing.md

@@ -1,0 +1,12 @@
+/* Compact tables with aligned numbers */
+.md-typeset table:not([class]) { font-size: .72rem; }
+.md-typeset table:not([class]) th, .md-typeset table:not([class]) td { padding: .45em .9em; }
+.md-typeset table:not([class]) td:not(:first-child) { font-variant-numeric: tabular-nums; }
+
+/* Home page logo */
+.md-typeset .hero-logo { display: block; margin: 0 auto 1.2em; max-width: 440px; width: 100%; }
+
+/* Overview cards: 2 x 2 grid */
+@media screen and (min-width: 45em) {
+  .md-typeset .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

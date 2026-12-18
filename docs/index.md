@@ -1,71 +1,57 @@
-# clauq
+---
+description: clauq turns any probabilistic classifier into one that returns prediction sets with a stated coverage guarantee, and maps uncertainty over remote sensing scenes.
+---
 
-Estimate uncertainty for classification from a fitted model's probability arrays or train a scikit-learn classifier with a reserved calibration split. The library supports tabular data and spatial scenes. It is an independent package inspired by the [classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
+<img class="hero-logo" src="assets/clauq.svg" alt="clauq">
 
-## Remote sensing study
+# clauq: classification uncertainty quantification
 
-[DIAS and 6-Band results](study.md) cover AlexNet, GFNet and ViT-UNet. The replay matched 42 published overall and 315 per-class coverage values. Use `clauq-scene --method sacp` for the stage 02 scoring rule and `clauq-run --method rc3p` for stage 01 rank calibration. Install `.[models]` to build the study models. Custom classifiers can supply patch probabilities directly.
+clauq takes the class probabilities of a fitted classifier (a scikit-learn estimator, a neural network
+or saved arrays) and returns **prediction sets**: for every example, the labels that cannot be ruled out
+at a chosen error level \(\alpha\). It also maps uncertainty over whole remote sensing scenes, summarises
+ensemble disagreement and reports calibration. Each guarantee stated on this site is checked by a
+Monte-Carlo test in [`tests/test_statistical.py`](https://github.com/DaneshSelwal/clauq/blob/main/tests/test_statistical.py).
 
-## Install locally
+| Family | Methods | Guarantee |
+|---|---|---|
+| Split conformal | LAC, APS, RAPS, SAPS (deterministic or randomized) | marginal coverage \(\ge 1-\alpha\); \(\le 1-\alpha+\frac{1}{n+1}\) without ties |
+| Class-wise | class-conditional (Mondrian), clustered | per class \(\ge 1-\alpha\); per cluster \(\ge 1-\alpha\) |
+| Rank-calibrated | RC3P, as in the study notebook | empirical (calibration data reused) |
+| Spatial | neighbourhood-smoothed scores, SACP | as split conformal if pixels are exchangeable; empirical under spatial splits |
+| Multi-head | Bonferroni intersection (Multi-CP) | \(\ge 1-\alpha\) if every head is valid |
+| Ensembles | entropy decomposition, credal sets, flip rate | none (descriptive) |
 
-Use Python 3.10 or newer in a virtual environment.
+<div class="grid cards" markdown>
 
-```sh
-git clone https://github.com/DaneshSelwal/clauq.git
-cd clauq
-python -m pip install -e ".[dev]"
-python examples/quickstart.py
-python examples/scene.py
-pytest -q
-```
+- **Getting started**: [install](guide/installation.md), the [quick start](guide/quickstart.md) and
+  [how to choose a method](guide/choosing.md).
+- **Theory**: what each [score](methods/scores.md) measures, the [conformal
+  guarantee](methods/foundations.md) and its limits.
+- **Remote sensing**: [spatial scenes](guide/scenes.md), [SACP](methods/spatial.md) and the
+  [DIAS and 6-Band replay](study.md) of the classification study.
+- **Reference**: the [API](api/index.md), [command-line tools](guide/cli.md) and
+  [bibliography](bibliography.md).
 
-## Predict a set of labels
+</div>
+
+## In five lines
 
 ```python
-from sklearn.datasets import load_iris
-from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from clauq.conformal import SplitConformalClassifier
-from clauq.metrics import set_report
 
-X, y = load_iris(return_X_y=True)
-X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=7)
-model = SplitConformalClassifier(LogisticRegression(max_iter=500), random_state=42)
-model.fit(X_train, y_train)
-mask = model.predict_set(X_test, alpha=0.05)
-print(model.classes_[mask[0]])
-print(set_report(y_test, mask, classes=model.classes_, alpha=0.05))
+model = SplitConformalClassifier(LogisticRegression(max_iter=500), random_state=0)
+sets = model.fit(X_train, y_train).predict_set(X_test, alpha=0.1)   # boolean (n, classes)
 ```
 
-Each row contains one boolean per class. An empty row means no candidate passed the threshold. Pass `calibration=(X_cal, y_cal)` to fit when you already have a disjoint calibration split.
+Each row of `sets` holds one boolean per class in `model.classes_`. On new exchangeable data the true
+label is in the set at least 90 % of the time on average.
 
-## Evaluate saved probabilities
+## Relation to the classification study
 
-Save an NPZ with `cal` and `test` probability matrices and corresponding integer vectors `y_cal` and `y_test`. Column indices start at zero. Use the same column order throughout.
-
-```sh
-clauq-run predictions.npz --method all --alpha 0.05
-```
-
-The command compares LAC, APS, RAPS, SAPS, class-conditional LAC and clustered LAC. It reports coverage, set size, empty and singleton rates, per-class coverage, accuracy, Brier score, log loss and calibration error. See the [method guide](methods.md) for assumptions and limitations.
-
-## Produce pixel-level uncertainty maps
-
-Run `python examples/scene.py` for a self-contained simulated scene. For a trained classifier, save the full scene probabilities and the original held-out masks.
-
-```python
-import numpy as np
-
-np.savez("scene.npz", probabilities=p, labels=labels,
-         calibration=masks["calibration"], evaluation=masks["evaluation"])
-```
-
-Use a probability cube of shape (height, width, classes). The label map uses 1 through C in column order and 0 for unlabelled pixels. Each mask is a boolean grid of the same height and width. Keep training pixels out of both masks.
-
-```sh
-clauq-scene scene.npz results --window 5 --alpha 0.05
-```
-
-Open `results/report.json` for held-out metrics and `results/maps.npz` for the full-scene maps. Choose a new directory for each run.
-
-Read the [API reference](api.md) or [compare six methods](benchmark.md).
+clauq is an independent library inspired by the
+[Classification Uncertainty Quantification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
+It restores the study's AlexNet, GFNet and ViT-UNet checkpoints and reproduces its split,
+class-conditional, RC3P and SACP results on DIAS and 6-Band: 42 overall and 315 per-class coverage values
+matched ([details](study.md)). The other stages of the study (CREDIT, DAPM, multi-head training) and the
+other eight scenes are not reproduced.

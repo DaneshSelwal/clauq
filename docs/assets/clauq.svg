@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 440" role="img" aria-label="clauq logo">
+  <title>clauq</title>
+  <g transform="translate(40 20) scale(0.78)">
+    <rect x="80"  y="96"  width="72" height="320" rx="14" fill="#3dd6c6"/>
+    <rect x="172" y="176" width="72" height="240" rx="14" fill="#00897b"/>
+    <rect x="264" y="290" width="72" height="126" rx="14" fill="#c5cae9"/>
+    <rect x="356" y="350" width="72" height="66"  rx="14" fill="#c5cae9"/>
+    <line x1="56" y1="250" x2="456" y2="250" stroke="#283593" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 30"/>
+  </g>
+  <text x="440" y="330" font-family="'Avenir Next', Poppins, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="280" font-weight="800" letter-spacing="-6">
+    <tspan fill="#283593">cla</tspan><tspan fill="#00897b">uq</tspan>
+  </text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="clauq icon">
+  <title>clauq</title>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#ffffff"/>
+  <g>
+    <rect x="80"  y="96"  width="72" height="320" rx="14" fill="#3dd6c6"/>
+    <rect x="172" y="176" width="72" height="240" rx="14" fill="#00897b"/>
+    <rect x="264" y="290" width="72" height="126" rx="14" fill="#c5cae9"/>
+    <rect x="356" y="350" width="72" height="66"  rx="14" fill="#c5cae9"/>
+  </g>
+  <line x1="56" y1="250" x2="456" y2="250" stroke="#283593" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 30"/>
+</svg>

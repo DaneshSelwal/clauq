@@ -5,12 +5,14 @@ import json
 
 import numpy as np
 
+from ._version import __version__
 from .conformal import conformal_sets
 from .metrics import classification_report, set_report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"clauq {__version__}")
     parser.add_argument("file", help="NPZ with cal, y_cal, test, y_test")
     parser.add_argument("--alpha", type=float, default=0.1)
     parser.add_argument(

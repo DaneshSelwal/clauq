@@ -1,83 +1,89 @@
-# clauq
+<p align="center"><img src="https://raw.githubusercontent.com/DaneshSelwal/clauq/main/docs/assets/clauq.png" width="420" alt="clauq"></p>
 
+# clauq: classification uncertainty quantification
+
+[![Website](https://img.shields.io/badge/website-documentation-3f51b5)](https://daneshselwal.github.io/clauq/)
 [![Tests](https://github.com/DaneshSelwal/clauq/actions/workflows/tests.yml/badge.svg)](https://github.com/DaneshSelwal/clauq/actions/workflows/tests.yml)
-[![Docs](https://github.com/DaneshSelwal/clauq/actions/workflows/docs.yml/badge.svg)](https://daneshselwal.github.io/clauq/)
+[![Release](https://img.shields.io/github/v/release/DaneshSelwal/clauq?sort=semver)](https://github.com/DaneshSelwal/clauq/releases)
+[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-
-[Documentation](https://daneshselwal.github.io/clauq/) · [API reference](https://daneshselwal.github.io/clauq/api/) · [Benchmarks](docs/benchmark.md) · [Contributing](CONTRIBUTING.md)
-
-Estimate uncertainty for classification from a fitted model's probability arrays or train a scikit-learn classifier with a reserved calibration split. The library supports tabular data and spatial scenes. It is an independent package inspired by the [classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
-
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DaneshSelwal/clauq/blob/main/examples/colab_cpu.ipynb)
 
-Run the CPU notebook on Iris, Wine, Digits and a simulated scene. It installs the pinned test revision in a temporary directory and checks both command-line tools and the regression suite.
+`clauq` is a Python library that turns the class probabilities of any fitted classifier into **prediction
+sets** with a stated coverage guarantee, and maps uncertainty over whole **remote sensing scenes**. Each
+guarantee is checked by Monte-Carlo tests.
 
-## Remote sensing study
+| Family | Methods | Guarantee |
+|---|---|---|
+| Split conformal | LAC, APS, RAPS, SAPS (deterministic or randomized) | marginal coverage ≥ 1−α |
+| Class-wise | class-conditional, clustered | ≥ 1−α per class, per cluster |
+| Rank-calibrated | RC3P (study notebook version) | empirical |
+| Spatial | smoothed scores, SACP | empirical under spatial block splits |
+| Multi-head | Bonferroni intersection (Multi-CP) | ≥ 1−α if every head is valid |
+| Ensembles | entropy decomposition, credal sets, flip rate | none (descriptive) |
 
-[DIAS and 6-Band results](docs/study.md) cover AlexNet, GFNet and ViT-UNet. The replay matched 42 published overall and 315 per-class coverage values. Use `clauq-scene --method sacp` for the stage 02 scoring rule and `clauq-run --method rc3p` for stage 01 rank calibration. Install `.[models]` to build the study models. Custom classifiers can supply patch probabilities directly.
+**→ Theory, guarantees, API reference and the DIAS / 6-Band replay: [documentation website](https://daneshselwal.github.io/clauq/)**
 
-## Install locally
+## Install
 
-Use Python 3.10 or newer in a virtual environment.
-
-```sh
-git clone https://github.com/DaneshSelwal/clauq.git
-cd clauq
-python -m pip install -e ".[dev]"
-python examples/quickstart.py
-python examples/scene.py
-pytest -q
+```bash
+pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"            # core
+pip install "clauq[models] @ git+https://github.com/DaneshSelwal/clauq"    # + TensorFlow study models
 ```
 
-## Predict a set of labels
+The core needs only NumPy, SciPy and scikit-learn ([installation](https://daneshselwal.github.io/clauq/guide/installation/)).
+
+## Quick start
 
 ```python
-from sklearn.datasets import load_iris
-from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from clauq.conformal import SplitConformalClassifier
 from clauq.metrics import set_report
 
-X, y = load_iris(return_X_y=True)
-X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=7)
-model = SplitConformalClassifier(LogisticRegression(max_iter=500), random_state=42)
-model.fit(X_train, y_train)
-mask = model.predict_set(X_test, alpha=0.05)
-print(model.classes_[mask[0]])
-print(set_report(y_test, mask, classes=model.classes_, alpha=0.05))
+model = SplitConformalClassifier(LogisticRegression(max_iter=500), random_state=0)
+sets = model.fit(X_train, y_train).predict_set(X_test, alpha=0.1)   # boolean (n, classes)
+print(set_report(y_test, sets, classes=model.classes_, alpha=0.1))  # coverage, size, per class
 ```
 
-Each row contains one boolean per class. An empty row means no candidate passed the threshold. Pass `calibration=(X_cal, y_cal)` to fit when you already have a disjoint calibration split.
+From saved probabilities: `clauq-run predictions.npz --method all`. For a classified scene:
+`clauq-scene scene.npz results --method sacp`. See the
+[quick start](https://daneshselwal.github.io/clauq/guide/quickstart/) and
+[choosing a method](https://daneshselwal.github.io/clauq/guide/choosing/).
 
-## Evaluate saved probabilities
+## Remote sensing study
 
-Save an NPZ with `cal` and `test` probability matrices and corresponding integer vectors `y_cal` and `y_test`. Column indices start at zero. Use the same column order throughout.
+clauq restores the AlexNet, GFNet and ViT-UNet checkpoints of the
+[Classification Uncertainty Quantification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis)
+and reproduces its split, class-conditional, RC3P and SACP results on DIAS and 6-Band: 42 overall and 315
+per-class coverage values matched ([results](https://daneshselwal.github.io/clauq/study/)). The other study
+stages (CREDIT, DAPM, multi-head training) and the other eight scenes are not reproduced yet.
 
-```sh
-clauq-run predictions.npz --method all --alpha 0.05
+## Repository layout
+
+```text
+src/clauq/     conformal, metrics, benchmark, ensemble, spatial, scene, models (optional TensorFlow)
+tests/         unit tests, Monte-Carlo coverage tests (test_statistical.py), study replay checks
+examples/      quick start, simulated scene, Colab CPU and GPU notebooks
+docs/          website source (MkDocs)
+tools/         study replay, benchmark and Kaggle check scripts
 ```
 
-The command compares LAC, APS, RAPS, SAPS, class-conditional LAC and clustered LAC. It reports coverage, set size, empty and singleton rates, per-class coverage, accuracy, Brier score, log loss and calibration error. See the [method guide](docs/methods.md) for assumptions and limitations.
+## Citation
 
-## Produce pixel-level uncertainty maps
+See [`CITATION.cff`](CITATION.cff), and cite the papers of the methods you use
+([bibliography](https://daneshselwal.github.io/clauq/bibliography/)).
 
-Run `python examples/scene.py` for a self-contained simulated scene. For a trained classifier, save the full scene probabilities and the original held-out masks.
+## Authors
 
-```python
-import numpy as np
+* **Danesh Selwal**: author and maintainer.
+* **Claude (Anthropic)**, AI assistant (Claude Opus models in Claude Code): contributed under the author's direction.
+  Details: [Authors](https://daneshselwal.github.io/clauq/authors/).
 
-np.savez("scene.npz", probabilities=p, labels=labels,
-         calibration=masks["calibration"], evaluation=masks["evaluation"])
-```
+## Contributing
 
-Use a probability cube of shape (height, width, classes). The label map uses 1 through C in column order and 0 for unlabelled pixels. Each mask is a boolean grid of the same height and width. Keep training pixels out of both masks.
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [changelog](CHANGELOG.md) and the [security policy](SECURITY.md).
 
-```sh
-clauq-scene scene.npz results --window 5 --alpha 0.05
-```
+## License
 
-Open `results/report.json` for held-out metrics and `results/maps.npz` for the full-scene maps. Choose a new directory for each run.
-
-## Project status
-
-Development version 0.1.0. See the [changelog](CHANGELOG.md), [citation](CITATION.cff) and [security policy](SECURITY.md). The remote sensing replay covers selected methods on two scenes. Full twelve-stage reproduction remains in development.
+[Apache-2.0](LICENSE). The study model builders are adapted from Apache-2.0 code
+([credits](https://daneshselwal.github.io/clauq/credits/)).

@@ -110,3 +110,11 @@ def test_cli(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["clauq-run", str(path), "--method", "all"])
     main()
     assert len(json.loads(capsys.readouterr().out)["methods"]) == 6
+
+
+def test_version_is_exposed():
+    import clauq
+    from clauq._version import __version__
+
+    assert clauq.__version__ == __version__
+    assert __version__.count(".") == 2

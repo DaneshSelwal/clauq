@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ._version import __version__
 from .conformal import quantile
 from .metrics import classification_report, set_report
 from .spatial import sacp_scores, spatial_scores
@@ -128,6 +129,7 @@ def evaluate_scene(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"clauq {__version__}")
     parser.add_argument("scene", type=Path)
     parser.add_argument(
         "output", type=Path, help="New directory for maps.npz and report.json"

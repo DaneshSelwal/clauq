@@ -1,0 +1,46 @@
+# Installation
+
+clauq needs Python 3.10 or newer. The core depends only on NumPy, SciPy and scikit-learn.
+
+```sh
+python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
+```
+
+!!! note "PyPI"
+    clauq is not yet on PyPI. Install from GitHub as above, or from a wheel attached to a
+    [GitHub release](https://github.com/DaneshSelwal/clauq/releases).
+
+## Optional extras
+
+| Extra | Installs | Needed for |
+|---|---|---|
+| `models` | TensorFlow ≥ 2.16 | `clauq.models`: the study's AlexNet, GFNet and ViT-UNet |
+| `dev` | pytest, ruff, MkDocs, build, twine | tests, lint and this website |
+
+```sh
+python -m pip install "clauq[models] @ git+https://github.com/DaneshSelwal/clauq"
+```
+
+`clauq.models` is the only module that imports TensorFlow, and only when you import it.
+
+## From a clone
+
+```sh
+git clone https://github.com/DaneshSelwal/clauq.git
+cd clauq
+python -m pip install -e ".[dev]"
+pytest -q
+python examples/quickstart.py
+python examples/scene.py
+```
+
+## Check the installation
+
+```sh
+python -c "import clauq; print(clauq.__version__)"
+clauq-run --version
+clauq-scene --version
+```
+
+The [Colab CPU notebook](https://colab.research.google.com/github/DaneshSelwal/clauq/blob/main/examples/colab_cpu.ipynb)
+installs clauq in a fresh runtime and runs the same checks.
