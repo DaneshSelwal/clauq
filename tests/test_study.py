@@ -67,3 +67,17 @@ def test_model_restore(tmp_path, name, options):
     x = np.ones((2, 9, 9, 6), np.float32)
     np.testing.assert_allclose(restored(x), model(x))
     np.testing.assert_allclose(restored(x).numpy().sum(1), 1, atol=1e-6)
+
+
+def test_flattened_estimator_matches_callable():
+    class PatchClassifier:
+        def predict_proba(self, x):
+            assert x.shape[1] == 18
+            return x[:, 8:10]
+
+    x = np.linspace(0, 1, 30).reshape(5, 6)
+    image = np.stack([x, 1 - x], axis=-1)
+    flat = predict_scene(PatchClassifier(), image, patch_size=3, batch_size=4)
+    direct = predict_scene(lambda b: b[:, 1, 1], image, patch_size=3)
+    np.testing.assert_array_equal(flat, direct)
+    np.testing.assert_allclose(flat, image)

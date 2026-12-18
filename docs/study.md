@@ -29,11 +29,12 @@ Only 30 of 42 original overall scores reached 95%. Spatial dependence can invali
 
 ## Run the replay
 
-Use a clean environment with Python 3.12 or 3.13. The GPU inference run used TensorFlow 2.21.0. Unpack the matching Kaggle dataset and download the corresponding baseline checkpoint from the [model archive](https://huggingface.co/DaneshSelwal/Classification-Uncertainty-Quantification/tree/b867e87afa2c645af76cd524ef7ce7fc67c59712/examples).
+Use a clean environment with Python 3.12 or 3.13. The GPU inference run used TensorFlow 2.21.0. The GFNet example downloads and verifies the inputs in a fresh folder. For other models unpack the matching Kaggle dataset and download the corresponding baseline checkpoint from the [model archive](https://huggingface.co/DaneshSelwal/Classification-Uncertainty-Quantification/tree/b867e87afa2c645af76cd524ef7ce7fc67c59712/examples).
 
 ```sh
 python -m pip install -e ".[models]"
-python tools/replay_scene.py dias GFNet runs/dias-gf --data data/dias --weights weights/GFNet_best.keras
+python tools/fetch_study.py dias data/dias
+python tools/replay_scene.py dias GFNet runs/dias-gf --data data/dias --weights data/dias/GFNet_best.keras
 python tools/replay_scene.py dias GFNet runs/again --cache runs/dias-gf/scene.npz
 ```
 
@@ -54,3 +55,37 @@ p = predict_scene(model, normalized_image)
 Choose `AlexNet`, `GFNet` or `ViT` for ViT-UNet. Omit weights for an uncompiled, randomly initialized model. The builders adapt the Apache-2.0 stage 00 code and use a serializable token slice in ViT.
 
 For a custom model, pass a callable that accepts batches of shape (N, 9, 9, bands) and returns class probabilities of shape (N, classes). Estimators with `predict_proba` receive flattened patches. Apply any required preprocessing first and map column zero to scene label one. If your own model already produces a complete probability cube, call `evaluate_scene` directly with your disjoint calibration and evaluation masks.
+
+### Compare a custom classifier with the study models
+
+Use the same held-out pixels, class order and target for each classifier. The example takes one probability cube so all three methods see identical predictions. The scene interface uses labels 1 through C, while the array interface uses indices 0 through C−1.
+
+```python
+from clauq.spatial import predict_scene
+from clauq.scene import evaluate_scene
+from clauq.conformal import rc3p_sets
+from clauq.metrics import set_report
+
+
+def compare_scene(p, labels, calibration, evaluation):
+    results = {}
+    for name, separate in [("SACP", False), ("SACP per class", True)]:
+        _, report = evaluate_scene(
+            p, labels, calibration, evaluation,
+            method="sacp", window=3, alpha=0.05, seed=42,
+            class_conditional=separate,
+        )
+        results[name] = report["prediction_sets"]
+    sets = rc3p_sets(
+        p[calibration], labels[calibration] - 1, p[evaluation], alpha=0.05
+    )
+    results["RC3P"] = set_report(labels[evaluation] - 1, sets, alpha=0.05)
+    return results
+
+
+p = predict_scene(my_classifier, normalized_image, patch_size=9)
+for name, metrics in compare_scene(p, labels, calibration, evaluation).items():
+    print(name, metrics["coverage"], metrics["mean_size"], metrics["class_coverage"])
+```
+
+Replace `my_classifier` with the built-in `model` above to evaluate GFNet. If a custom network returns logits, apply softmax over classes in its prediction function before passing the probabilities to clauq.
