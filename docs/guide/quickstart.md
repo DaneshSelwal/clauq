@@ -20,6 +20,12 @@ print(model.classes_[mask[0]])
 print(set_report(y_test, mask, classes=model.classes_, alpha=0.05))
 ```
 
+!!! note "One small split is not the average"
+    The guarantee is an average over calibration and test draws. This split has 38 test flowers, so each
+    miss moves coverage by 2.6 points; this run gives 86.8 % against the 95 % target. Repeating the same
+    code over 400 random splits at \(\alpha=0.1\) gave a mean coverage of 92.5 %, with 3.5 % of splits
+    below 80 %. Judge a method on larger test sets or repeated splits ([benchmark](../benchmark.md)).
+
 Each row contains one boolean per class. An empty row means no candidate passed the threshold. Pass `calibration=(X_cal, y_cal)` to fit when you already have a disjoint calibration split.
 
 ## Evaluate saved probabilities

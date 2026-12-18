@@ -1,5 +1,8 @@
 import json
+import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -52,7 +55,11 @@ def test_scene_command(scene, tmp_path):
     src = tmp_path / "inputs.npz"
     dst = tmp_path / "output"
     np.savez(src, probabilities=p, labels=y, calibration=c, evaluation=e)
-    subprocess.run(["clauq-scene", str(src), str(dst)], check=True)
+    # The script sits next to the interpreter in a venv that is not on PATH.
+    command = shutil.which("clauq-scene") or str(
+        Path(sys.executable).parent / "clauq-scene"
+    )
+    subprocess.run([command, str(src), str(dst)], check=True)
     with np.load(dst / "maps.npz") as result:
         assert result["sets"].shape == p.shape
         np.testing.assert_array_equal(result["prediction"], p.argmax(2) + 1)
