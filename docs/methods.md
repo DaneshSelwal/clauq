@@ -23,7 +23,7 @@ Pass probabilities of shape (draws, samples, classes) to `clauq.ensemble.ensembl
 
 ## Scope
 
-Version 0.1 provides post-processing and basic classifier fitting. It does not train CREDIT, DAPM or the study's neural backbones, implement RC3P, or reproduce all twelve notebook stages. The examples use synthetic data and scikit-learn digits.
+The [study replay](study.md) covers three optional TensorFlow backbones, split and class-conditional prediction, RC3P and SACP on DIAS and 6-Band. CREDIT and DAPM training and the remaining notebook stages are outside this comparison.
 
 ## Scene output reference
 
@@ -38,4 +38,4 @@ Version 0.1 provides post-processing and basic classifier fitting. It does not t
 
 The uncertainty flag describes the conformal set. A singleton can disagree with the highest-probability class after smoothing. Zero in the reference labels means unknown ground truth. Each pixel still needs a valid probability vector.
 
-The two passes first collect calibration scores and then apply the fixed threshold. Reduce `--tile-rows` to limit intermediate score memory. The input cube and output maps remain in memory. The evaluation report includes class counts and coverage in probability-column order. Missing evaluation classes have null coverage. For the default APS score, use `--strength 0` to disable smoothing. Select smoothing parameters on validation data before measuring final coverage.
+For the default deterministic APS method, the two passes first collect calibration scores and then apply the fixed threshold. Reduce `--tile-rows` to limit intermediate score memory. The input cube and output maps remain in memory. The evaluation report includes class counts and coverage in probability-column order. Missing evaluation classes have null coverage. For the default APS score, use `--strength 0` to disable smoothing. Select smoothing parameters on validation data before measuring final coverage.

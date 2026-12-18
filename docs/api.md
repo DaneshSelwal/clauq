@@ -30,3 +30,10 @@
 ::: clauq.metrics.classification_report
 ::: clauq.benchmark.compare
 ::: clauq.benchmark.clustered_sets
+
+## Original study and custom models
+
+::: clauq.conformal.rc3p_sets
+::: clauq.spatial.sacp_scores
+::: clauq.spatial.predict_scene
+::: clauq.models.build_model

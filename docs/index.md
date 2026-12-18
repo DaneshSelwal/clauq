@@ -2,6 +2,10 @@
 
 Estimate uncertainty for classification from a fitted model's probability arrays or train a scikit-learn classifier with a reserved calibration split. The library supports tabular data and spatial scenes. It is an independent package inspired by the [classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
 
+## Remote sensing study
+
+[DIAS and 6-Band results](study.md) cover AlexNet, GFNet and ViT-UNet. The replay matched 42 published overall and 315 per-class coverage values. Use `clauq-scene --method sacp` for the stage 02 scoring rule and `clauq-run --method rc3p` for stage 01 rank calibration. Install `.[models]` to build the study models. Custom classifiers can supply patch probabilities directly.
+
 ## Install locally
 
 Use Python 3.10 or newer in a virtual environment.

@@ -8,7 +8,7 @@ import numpy as np
 
 from .conformal import quantile
 from .metrics import classification_report, set_report
-from .spatial import spatial_scores
+from .spatial import sacp_scores, spatial_scores
 
 
 def evaluate_scene(
@@ -22,6 +22,8 @@ def evaluate_scene(
     strength=0.5,
     method="aps",
     tile_rows=128,
+    seed=42,
+    class_conditional=False,
 ):
     """Return full-scene maps and a held-out report.
 
@@ -75,15 +77,31 @@ def evaluate_scene(
             s = spatial_scores(p[top:bottom], window, strength, method)
             yield slice(start, stop), s[start - top : stop - top]
 
-    # Two passes avoid retaining a full floating-point score cube.
+    # Stage 02 draws once per pixel across the whole scene. The full cube
+    # also preserves the notebook's floating-point order at boundaries.
+    full = sacp_scores(p, window, strength, seed=seed) if method == "sacp" else None
+
+    def scores_by_row():
+        if full is not None:
+            yield slice(None), full
+        else:
+            yield from tiles()
+
     chunks = []
-    for rows, s in tiles():
+    for rows, s in scores_by_row():
         mask = cal[rows]
         i, j = np.nonzero(mask)
         chunks.append(s[i, j, y[rows][mask] - 1])
-    q = quantile(np.concatenate(chunks), alpha)
+    true_scores = np.concatenate(chunks)
+    if class_conditional:
+        labels = y[cal] - 1
+        q = np.array(
+            [quantile(true_scores[labels == i], alpha) for i in range(p.shape[-1])]
+        )
+    else:
+        q = quantile(true_scores, alpha)
     sets = np.empty(p.shape, dtype=bool)
-    for rows, s in tiles():
+    for rows, s in scores_by_row():
         sets[rows] = s <= q
     size = sets.sum(axis=2, dtype=np.int32)
     maps = {
@@ -95,6 +113,8 @@ def evaluate_scene(
     truth = y[test] - 1
     report = {
         "method": method,
+        "class_conditional": class_conditional,
+        "seed": seed if method == "sacp" else None,
         "window": window,
         "strength": strength,
         "calibration_pixels": int(cal.sum()),
@@ -114,8 +134,10 @@ def main():
     )
     parser.add_argument("--alpha", type=float, default=0.05)
     parser.add_argument(
-        "--method", choices=["aps", "lac", "raps", "saps"], default="aps"
+        "--method", choices=["sacp", "aps", "lac", "raps", "saps"], default="aps"
     )
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--class-conditional", action="store_true")
     parser.add_argument("--window", type=int, default=3)
     parser.add_argument("--strength", type=float, default=0.5)
     parser.add_argument("--tile-rows", type=int, default=128)
@@ -134,6 +156,8 @@ def main():
             strength=args.strength,
             method=args.method,
             tile_rows=args.tile_rows,
+            seed=args.seed,
+            class_conditional=args.class_conditional,
         )
     args.output.mkdir(parents=True)
     np.savez_compressed(args.output / "maps.npz", **maps)

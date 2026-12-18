@@ -10,9 +10,11 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 29
     env:
-      OMP_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "3"
+      TF_NUM_INTRAOP_THREADS: "3"
+      TF_NUM_INTEROP_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
     steps:
       - id: window
@@ -22,6 +24,9 @@ jobs:
           start=$(date -u -d '2026-12-18 15:00' +%s)
           end=$(date -u -d '2026-12-19 01:00' +%s)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || (( now >= start && now < end )); then
+            dataset=dias
+            if (( GITHUB_RUN_NUMBER % 2 )); then dataset=6_band; fi
+            echo "DATASET=$dataset" >> "$GITHUB_ENV"
             echo "active=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7
@@ -34,15 +39,25 @@ jobs:
         run: python -m pip install . pytest
       - if: steps.window.outputs.active == 'true'
         run: pytest -q
-      - name: Evaluate five new seeds
-        if: steps.window.outputs.active == 'true'
-        run: |
-          seed=$(( (GITHUB_RUN_NUMBER - 1) * 5 ))
-          python tools/benchmark_digits.py --seed "$seed" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/cache@v4
+        id: scene
         if: steps.window.outputs.active == 'true'
         with:
-          name: digits-${{ github.run_number }}
-          path: digits.json
-          if-no-files-found: error
+          path: replay/scene.npz
+          key: gfnet-v1-${{ env.DATASET }}-${{ hashFiles('src/clauq/models.py', 'src/clauq/spatial.py', 'tools/fetch_study.py', 'tools/replay_scene.py') }}
+      - name: Restore trained GFNet and predict the scene
+        if: steps.window.outputs.active == 'true' && steps.scene.outputs.cache-hit != 'true'
+        run: |
+          python tools/fetch_study.py "$DATASET" inputs
+          python -m pip install tensorflow-cpu==2.21.0
+          python tools/replay_scene.py "$DATASET" GFNet replay --data inputs --weights inputs/GFNet_best.keras
+      - name: Compare notebook metrics and test a new SACP seed
+        if: steps.window.outputs.active == 'true'
+        run: |
+          python tools/study_check.py "$DATASET" GFNet replay/scene.npz --seed "$((42 + GITHUB_RUN_NUMBER))" --output study.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.window.outputs.active == 'true'
+        with:
+          name: ${{ env.DATASET }}-gfnet-${{ github.run_number }}
+          path: study.json
           retention-days: 30

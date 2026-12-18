@@ -12,6 +12,10 @@ Estimate uncertainty for classification from a fitted model's probability arrays
 
 Run the CPU notebook on Iris, Wine, Digits and a simulated scene. It installs the pinned test revision in a temporary directory and checks both command-line tools and the regression suite.
 
+## Remote sensing study
+
+[DIAS and 6-Band results](docs/study.md) cover AlexNet, GFNet and ViT-UNet. The replay matched 42 published overall and 315 per-class coverage values. Use `clauq-scene --method sacp` for the stage 02 scoring rule and `clauq-run --method rc3p` for stage 01 rank calibration. Install `.[models]` to build the study models. Custom classifiers can supply patch probabilities directly.
+
 ## Install locally
 
 Use Python 3.10 or newer in a virtual environment.
@@ -76,4 +80,4 @@ Open `results/report.json` for held-out metrics and `results/maps.npz` for the f
 
 ## Project status
 
-Development version 0.1.0. See the [changelog](CHANGELOG.md), [citation](CITATION.cff) and [security policy](SECURITY.md). The current benchmark uses handwritten digits. Full remote sensing notebook reproduction remains in development.
+Development version 0.1.0. See the [changelog](CHANGELOG.md), [citation](CITATION.cff) and [security policy](SECURITY.md). The remote sensing replay covers selected methods on two scenes. Full twelve-stage reproduction remains in development.

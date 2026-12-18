@@ -14,7 +14,7 @@ def main():
     parser.add_argument("file", help="NPZ with cal, y_cal, test, y_test")
     parser.add_argument("--alpha", type=float, default=0.1)
     parser.add_argument(
-        "--method", choices=["all", "lac", "aps", "raps", "saps"], default="lac"
+        "--method", choices=["all", "rc3p", "lac", "aps", "raps", "saps"], default="lac"
     )
     args = parser.parse_args()
     with np.load(args.file, allow_pickle=False) as data:

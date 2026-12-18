@@ -16,9 +16,7 @@ Coverage SD is the sample standard deviation across splits. The same dataset is 
 
 ## Automated runs
 
-Open [benchmark runs](https://github.com/DaneshSelwal/clauq/actions/workflows/benchmark.yml) for the six-method summary and a downloadable JSON artifact with per-split metrics, seeds and library versions. Runs use five consecutive seeds per workflow run number. Rerunning an existing job reuses its seeds.
-
-This benchmark tests a tabular classification workflow. Reproduction of the [remote sensing study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis) remains separate work.
+The [scheduled checks](https://github.com/DaneshSelwal/clauq/actions/workflows/benchmark.yml) alternate between DIAS and 6-Band. They reuse cached GFNet probabilities after the first inference, check the [study metrics](study.md) at the original seed and compare shared and per-class SACP thresholds at a new seed derived from the run number. Each run saves a JSON report. The digits example above remains available for local testing.
 
 ## Short Kaggle CPU check
 

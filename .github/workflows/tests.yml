@@ -36,3 +36,12 @@ jobs:
           cd "$RUNNER_TEMP"
           clauq-run --help
           clauq-scene --help
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[models]" pytest
+      - run: python -m pytest -q tests/test_study.py
