@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite clauq if you use it in research."
+title: "clauq: Classification uncertainty quantification"
+type: software
+authors:
+  - family-names: Selwal
+    given-names: Danesh
+repository-code: https://github.com/DaneshSelwal/clauq
+license: Apache-2.0

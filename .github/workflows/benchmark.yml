@@ -1,0 +1,48 @@
+name: Classification benchmark
+on:
+  workflow_dispatch:
+  schedule:
+    # UTC. 20 half-hour slots from 20:00 to 05:30 in Asia/Tashkent.
+    - cron: "0,30 15-23 18 12 *"
+    - cron: "0,30 0 19 12 *"
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - id: window
+        name: Limit scheduled work to the requested night
+        run: |
+          now=$(date -u +%s)
+          start=$(date -u -d '2026-12-18 15:00' +%s)
+          end=$(date -u -d '2026-12-19 01:00' +%s)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || (( now >= start && now < end )); then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.window.outputs.active == 'true'
+      - uses: actions/setup-python@v7
+        if: steps.window.outputs.active == 'true'
+        with:
+          python-version: "3.12"
+      - if: steps.window.outputs.active == 'true'
+        run: python -m pip install . pytest
+      - if: steps.window.outputs.active == 'true'
+        run: pytest -q
+      - name: Evaluate five new seeds
+        if: steps.window.outputs.active == 'true'
+        run: |
+          seed=$(( (GITHUB_RUN_NUMBER - 1) * 5 ))
+          python tools/benchmark_digits.py --seed "$seed" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: steps.window.outputs.active == 'true'
+        with:
+          name: digits-${{ github.run_number }}
+          path: digits.json
+          if-no-files-found: error
+          retention-days: 30

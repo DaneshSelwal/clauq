@@ -1,41 +1,67 @@
-# Classification uncertainty with clauq
+# clauq
 
-## Conformal sets
+Estimate uncertainty for classification from a fitted model's probability arrays or train a scikit-learn classifier with a reserved calibration split. The library supports tabular data and spatial scenes. It is an independent package inspired by the [classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
 
-Use `clauq.conformal.conformal_sets(cal, y_cal, test, alpha=.05)` for a fixed classifier. With exchangeable calibration and future examples the marginal coverage target is 95%. The threshold is the calibration score at rank ceil((n+1)(1-alpha)). When this exceeds the sample count the threshold is infinite. A realized evaluation sample can fall below the target.
+## Install locally
 
-* LAC uses one minus the candidate probability.
-* APS accumulates probabilities through the candidate's rank. RAPS adds a penalty after the regularization rank. SAPS uses the highest probability and a weighted rank.
-* Scores are deterministic by default. Supply a seed to the array function to randomize the rank scores. Use an independent random seed for the data split.
-* Pass one integer group per column via `groups` for group-specific thresholds. Use distinct groups for class-conditional calibration. Missing groups admit all their labels.
-* `clauq.benchmark.clustered_sets` clusters average class probability profiles on half the calibration sample and fits thresholds on the other half. This adaptation makes no per-class guarantee.
-* `multi_cp` takes arrays ordered by head, sample and class. It intersects the head sets using alpha divided by the number of heads. The union bound requires valid marginal guarantees for each head.
+Use Python 3.10 or newer in a virtual environment.
 
-## Spatial scenes
+```sh
+git clone https://github.com/DaneshSelwal/clauq.git
+cd clauq
+python -m pip install -e ".[dev]"
+python examples/quickstart.py
+python examples/scene.py
+pytest -q
+```
 
-The scene example starts with positive class labels and reserves zero for unlabelled pixels. Convert labels to zero-based probability columns before calibration. The default split targets 60%, 15%, 12.5% and 12.5% for training, validation, calibration and evaluation. Its guard removes training and validation centres whose patches contain held-out centres. Check class counts after applying the guard.
+## Predict a set of labels
 
-`spatial_scores` mixes each score with the mean of its surrounding scores. Apply it to the whole probability cube before selecting calibration and evaluation pixels. Spatial dependence and distribution shift can invalidate exchangeability. Treat observed coverage as empirical. Choose windows on validation data.
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from clauq.conformal import SplitConformalClassifier
+from clauq.metrics import set_report
 
-## Ensemble and posterior samples
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=7)
+model = SplitConformalClassifier(LogisticRegression(max_iter=500), random_state=42)
+model.fit(X_train, y_train)
+mask = model.predict_set(X_test, alpha=0.05)
+print(model.classes_[mask[0]])
+print(set_report(y_test, mask, classes=model.classes_, alpha=0.05))
+```
 
-Pass probabilities of shape (draws, samples, classes) to `clauq.ensemble.ensemble_report`. Total uncertainty is the entropy of the mean distribution. Aleatoric uncertainty is the mean entropy and epistemic uncertainty is the difference. Entropies are normalized by log(class count). Flip rate measures disagreement with the class of the mean. Credal sets retain labels whose maximum probability reaches the largest lower bound. These summaries carry no conformal coverage guarantee.
+Each row contains one boolean per class. An empty row means no candidate passed the threshold. Pass `calibration=(X_cal, y_cal)` to fit when you already have a disjoint calibration split.
 
-## Scope
+## Evaluate saved probabilities
 
-Version 0.1 provides post-processing and basic classifier fitting. It does not train CREDIT, DAPM or the study's neural backbones, implement RC3P, or reproduce all twelve notebook stages. The examples use synthetic data and scikit-learn digits.
+Save an NPZ with `cal` and `test` probability matrices and corresponding integer vectors `y_cal` and `y_test`. Column indices start at zero. Use the same column order throughout.
 
-## Scene output reference
+```sh
+clauq-run predictions.npz --method all --alpha 0.05
+```
 
-`clauq.scene.evaluate_scene(p, labels, calibration, evaluation)` returns a map dictionary and a report. The CLI writes the same objects to disk.
+The command compares LAC, APS, RAPS, SAPS, class-conditional LAC and clustered LAC. It reports coverage, set size, empty and singleton rates, per-class coverage, accuracy, Brier score, log loss and calibration error. See the [method guide](methods.md) for assumptions and limitations.
 
-| Array | Interpretation |
-| --- | --- |
-| prediction | Highest-probability class, numbered from 1 |
-| sets | Boolean membership cube, one channel per class |
-| set_size | Number of included candidates at each pixel |
-| uncertain | True for zero or multiple candidates |
+## Produce pixel-level uncertainty maps
 
-The uncertainty flag describes the conformal set. A singleton can disagree with the highest-probability class after smoothing. Zero in the reference labels means unknown ground truth. Each pixel still needs a valid probability vector.
+Run `python examples/scene.py` for a self-contained simulated scene. For a trained classifier, save the full scene probabilities and the original held-out masks.
 
-The two passes first collect calibration scores and then apply the fixed threshold. Reduce `--tile-rows` to limit intermediate score memory. The input cube and output maps remain in memory. The evaluation report includes class counts and coverage in probability-column order. Missing evaluation classes have null coverage. For the default APS score, use `--strength 0` to disable smoothing. Select smoothing parameters on validation data before measuring final coverage.
+```python
+import numpy as np
+
+np.savez("scene.npz", probabilities=p, labels=labels,
+         calibration=masks["calibration"], evaluation=masks["evaluation"])
+```
+
+Use a probability cube of shape (height, width, classes). The label map uses 1 through C in column order and 0 for unlabelled pixels. Each mask is a boolean grid of the same height and width. Keep training pixels out of both masks.
+
+```sh
+clauq-scene scene.npz results --window 5 --alpha 0.05
+```
+
+Open `results/report.json` for held-out metrics and `results/maps.npz` for the full-scene maps. Choose a new directory for each run.
+
+Read the [API reference](api.md) or [compare six methods](benchmark.md).

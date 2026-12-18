@@ -1,12 +1,20 @@
 # clauq
 
+[![Tests](https://github.com/DaneshSelwal/clauq/actions/workflows/tests.yml/badge.svg)](https://github.com/DaneshSelwal/clauq/actions/workflows/tests.yml)
+[![Docs](https://github.com/DaneshSelwal/clauq/actions/workflows/docs.yml/badge.svg)](https://daneshselwal.github.io/clauq/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+[Documentation](https://daneshselwal.github.io/clauq/) · [API reference](https://daneshselwal.github.io/clauq/api/) · [Benchmarks](docs/benchmark.md) · [Contributing](CONTRIBUTING.md)
+
 Estimate uncertainty for classification from a fitted model's probability arrays or train a scikit-learn classifier with a reserved calibration split. The library supports tabular data and spatial scenes. It is an independent package inspired by the [classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
 
 ## Install locally
 
-Use Python 3.10 or newer from this directory.
+Use Python 3.10 or newer in a virtual environment.
 
 ```sh
+git clone https://github.com/DaneshSelwal/clauq.git
+cd clauq
 python -m pip install -e ".[dev]"
 python examples/quickstart.py
 python examples/scene.py
@@ -16,11 +24,15 @@ pytest -q
 ## Predict a set of labels
 
 ```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from clauq.conformal import SplitConformalClassifier
 from clauq.metrics import set_report
 
-model = SplitConformalClassifier(LogisticRegression(), random_state=42)
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=7)
+model = SplitConformalClassifier(LogisticRegression(max_iter=500), random_state=42)
 model.fit(X_train, y_train)
 mask = model.predict_set(X_test, alpha=0.05)
 print(model.classes_[mask[0]])
@@ -37,7 +49,7 @@ Save an NPZ with `cal` and `test` probability matrices and corresponding integer
 clauq-run predictions.npz --method all --alpha 0.05
 ```
 
-The command compares LAC, APS, RAPS, SAPS, class-conditional LAC and clustered LAC. It reports coverage, set size, empty and singleton rates, per-class coverage, accuracy, Brier score, log loss and calibration error. See the [method guide](docs/index.md) for assumptions and limitations.
+The command compares LAC, APS, RAPS, SAPS, class-conditional LAC and clustered LAC. It reports coverage, set size, empty and singleton rates, per-class coverage, accuracy, Brier score, log loss and calibration error. See the [method guide](docs/methods.md) for assumptions and limitations.
 
 ## Produce pixel-level uncertainty maps
 
@@ -57,3 +69,7 @@ clauq-scene scene.npz results --window 5 --alpha 0.05
 ```
 
 Open `results/report.json` for held-out metrics and `results/maps.npz` for the full-scene maps. Choose a new directory for each run.
+
+## Project status
+
+Development version 0.1.0. See the [changelog](CHANGELOG.md), [citation](CITATION.cff) and [security policy](SECURITY.md). The current benchmark uses handwritten digits. Full remote sensing notebook reproduction remains in development.

@@ -6,3 +6,4 @@ dist/
 .pytest_cache/
 site/
 .DS_Store
+/digits.json
