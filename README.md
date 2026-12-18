@@ -8,6 +8,10 @@
 
 Estimate uncertainty for classification from a fitted model's probability arrays or train a scikit-learn classifier with a reserved calibration split. The library supports tabular data and spatial scenes. It is an independent package inspired by the [classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DaneshSelwal/clauq/blob/main/examples/colab_cpu.ipynb)
+
+Run the CPU notebook on Iris, Wine, Digits and a simulated scene. It installs the pinned test revision in a temporary directory and checks both command-line tools and the regression suite.
+
 ## Install locally
 
 Use Python 3.10 or newer in a virtual environment.
