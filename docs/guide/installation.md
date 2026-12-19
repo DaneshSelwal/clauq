@@ -3,12 +3,15 @@
 clauq needs Python 3.10 or newer. The core depends only on NumPy, SciPy and scikit-learn.
 
 ```sh
-python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
+python -m pip install clauq
 ```
 
-!!! note "PyPI"
-    clauq is not yet on PyPI. Install from GitHub as above, or from a wheel attached to a
-    [GitHub release](https://github.com/DaneshSelwal/clauq/releases).
+Releases are on [PyPI](https://pypi.org/project/clauq/) and as wheels on
+[GitHub releases](https://github.com/DaneshSelwal/clauq/releases). For the latest unreleased code:
+
+```sh
+python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
+```
 
 ## Optional extras
 
@@ -18,7 +21,7 @@ python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
 | `dev` | pytest, ruff, MkDocs, build, twine | tests, lint and this website |
 
 ```sh
-python -m pip install "clauq[models] @ git+https://github.com/DaneshSelwal/clauq"
+python -m pip install "clauq[models]"
 ```
 
 `clauq.models` is the only module that imports TensorFlow, and only when you import it.

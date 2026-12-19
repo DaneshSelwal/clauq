@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-19)
 
 * Fit conformal classifiers and compare six methods from saved probabilities (LAC, APS, RAPS, SAPS,
   class-conditional and clustered).

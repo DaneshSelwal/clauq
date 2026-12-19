@@ -4,6 +4,7 @@
 
 [![Website](https://img.shields.io/badge/website-documentation-3f51b5)](https://daneshselwal.github.io/clauq/)
 [![Tests](https://github.com/DaneshSelwal/clauq/actions/workflows/tests.yml/badge.svg)](https://github.com/DaneshSelwal/clauq/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/clauq)](https://pypi.org/project/clauq/)
 [![Release](https://img.shields.io/github/v/release/DaneshSelwal/clauq?sort=semver)](https://github.com/DaneshSelwal/clauq/releases)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -27,8 +28,8 @@ guarantee is checked by Monte-Carlo tests.
 ## Install
 
 ```bash
-pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"            # core
-pip install "clauq[models] @ git+https://github.com/DaneshSelwal/clauq"    # + TensorFlow study models
+pip install clauq            # core
+pip install "clauq[models]"  # + TensorFlow study models
 ```
 
 The core needs only NumPy, SciPy and scikit-learn ([installation](https://daneshselwal.github.io/clauq/guide/installation/)).
