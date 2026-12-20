@@ -66,7 +66,7 @@ def stage10(model, x, y, masks, seed=42):
     return out
 
 
-def stage09(model, x, y, n_samples=30, threshold=0.05, seed=42, rows=8):
+def stage09(model, x, y, test, n_samples=30, threshold=0.05, seed=42, rows=8):
     """Flip-rate uncertainty over every pixel, as in the study's stage 09 summary."""
     h, w, _ = x.shape
     pred = np.empty(h * w, int)
@@ -79,7 +79,8 @@ def stage09(model, x, y, n_samples=30, threshold=0.05, seed=42, rows=8):
         f = flip_rate(draws, threshold)
         ids = coords[:, 0] * w + coords[:, 1]
         pred[ids], rate[ids], gap[ids] = f["prediction"], f["flip_rate"], f["gap"]
-    lab = y.ravel() > 0
+    # The study scores accuracy on held-out test pixels (calibration and evaluation).
+    lab = test.ravel()
     truth = y.ravel()[lab] - 1
     unc = rate > threshold
     per_class = [
@@ -179,12 +180,14 @@ def main():
             "runtime_sec": time.perf_counter() - t0,
         }
         model.save(args.output / "weights", KEYS[args.model])
-    coords = np.argwhere(y > 0)
-    pred = model.predict_proba(patches(x, coords)).argmax(1)
-    result["dapm_overall_accuracy_labeled"] = float(np.mean(pred == y[y > 0] - 1))
+    test = masks["calibration"] | masks["evaluation"]
+    pred = model.predict_proba(patches(x, np.argwhere(test))).argmax(1)
+    result["dapm_test_accuracy"] = float(np.mean(pred == y[test] - 1))
     result["stage10"] = stage10(model, x, y, masks)
     if not args.skip_09:
-        result["stage09"] = stage09(model, x, y, args.samples)
+        result["stage09"] = stage09(
+            model, x, y, masks["calibration"] | masks["evaluation"], args.samples
+        )
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "metrics.json").write_text(json.dumps(result, indent=2) + "\n")
     for name, r in result["stage10"].items():
