@@ -105,7 +105,14 @@ def crede(name, folder, x, y, masks):
 def multicp(name, folder, x, y, masks, windows=(3, 5, 7, 9), seed=0):
     from clauq.multihead import head_probabilities, load_multihead
 
-    model = load_multihead(folder / f"{KEYS[name]}_MultiHead_best.keras")
+    path = folder / f"{KEYS[name]}_MultiHead_best.keras"
+    try:
+        model = load_multihead(path)
+    except Exception:
+        # Some uploaded .keras files have a damaged zip directory; the study also saved .h5.
+        if not path.with_suffix(".h5").exists():
+            raise
+        model = load_multihead(path.with_suffix(".h5"))
     h, w, _ = x.shape
     scene = scene_predict(lambda a: head_probabilities(model, a, batch_size=512), x)
     scene = scene.reshape(scene.shape[0], h, w, -1)
