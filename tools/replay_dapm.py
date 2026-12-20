@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from replay_scene import load_scene
+from replay_scene import SCENES, load_scene
 from sklearn.model_selection import train_test_split
 
 from clauq.benchmark import clustered_sets
@@ -141,7 +141,7 @@ def train(backbone, x, y, masks, epochs, seed=42):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["replay", "train"])
-    parser.add_argument("dataset", choices=["dias", "6_band"])
+    parser.add_argument("dataset", choices=list(SCENES))
     parser.add_argument("model", choices=list(KEYS))
     parser.add_argument("output", type=Path)
     parser.add_argument("--data", type=Path, required=True)

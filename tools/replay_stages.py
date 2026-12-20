@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from replay_dapm import patches
-from replay_scene import load_scene
+from replay_scene import SCENES, load_scene
 
 from clauq.conformal import multi_cp
 from clauq.ensemble import credit_uncertainty, ensemble_report
@@ -112,12 +112,16 @@ def multicp(name, folder, x, y, masks, windows=(3, 5, 7, 9), seed=0):
     c, e = masks["calibration"], masks["evaluation"]
     yc, ye = y[c] - 1, y[e] - 1
     out = {}
-    variants = {"plain": scene}
-    for win in windows:
-        variants[f"spatial_{win}"] = smooth_probabilities(
-            scene, window=win, strength=0.5
-        )
-    for key, p in variants.items():
+
+    def variants():
+        yield "plain", scene
+        for win in windows:
+            yield (
+                f"spatial_{win}",
+                smooth_probabilities(scene, window=win, strength=0.5),
+            )
+
+    for key, p in variants():
         p = np.asarray(p, dtype=float)
         sums = p.sum(-1)
         out[f"{key}/check"] = {
@@ -150,7 +154,7 @@ def multicp(name, folder, x, y, masks, windows=(3, 5, 7, 9), seed=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["credit", "crede", "multicp"])
-    parser.add_argument("dataset", choices=["dias", "6_band"])
+    parser.add_argument("dataset", choices=list(SCENES))
     parser.add_argument("model", choices=list(KEYS))
     parser.add_argument("output", type=Path)
     parser.add_argument("--data", type=Path, required=True)
