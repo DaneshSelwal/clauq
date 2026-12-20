@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from replay_dapm import patches
 from replay_scene import SCENES, load_scene
+from sklearn.metrics import log_loss
 
 from clauq.conformal import multi_cp
 from clauq.ensemble import credit_uncertainty, ensemble_report
@@ -58,10 +59,13 @@ def credit(name, folder, x, y, masks):
     yt = y[test] - 1
     o = credit_predict(student, patches(x, np.argwhere(test)), batch_size=512)
     u = credit_uncertainty(o["p_star"], o["p_low"], o["delta_p"], o["au"])
-    p = np.clip(o["p_star"].astype(float), 1e-15, 1)
     return {
         "Test_Accuracy": float(np.mean(o["p_star"].argmax(1) == yt)),
-        "Test_NLL": float(-np.mean(np.log(p[np.arange(len(yt)), yt] / p.sum(1)))),
+        # as in the study: sklearn's log_loss on the model's float32 output, which
+        # clips at float32 eps (about 1.2e-7) before taking the log
+        "Test_NLL": float(
+            log_loss(yt, o["p_star"], labels=np.arange(o["p_star"].shape[1]))
+        ),
         "Mean_AU": float(u["aleatoric"].mean()),
         "Mean_EU": float(u["epistemic"].mean()),
         "Mean_TU": float(u["total"].mean()),
@@ -166,13 +170,16 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--checkpoints", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=0, help="random state for multicp")
     args = parser.parse_args()
     x, y = load_scene(args.dataset, args.data)
     masks = spatial_split(y)
     fn = {"credit": credit, "crede": crede, "multicp": multicp}[args.stage]
-    result = fn(args.model, args.checkpoints, x, y, masks)
+    extra = {"seed": args.seed} if args.stage == "multicp" else {}
+    result = fn(args.model, args.checkpoints, x, y, masks, **extra)
     args.output.mkdir(parents=True, exist_ok=True)
-    path = args.output / f"{args.stage}_{args.model}.json"
+    suffix = f"_seed{args.seed}" if args.stage == "multicp" and args.seed else ""
+    path = args.output / f"{args.stage}_{args.model}{suffix}.json"
     path.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 
