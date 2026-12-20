@@ -62,11 +62,24 @@ def test_dapm_trains_saves_loads_and_samples(tmp_path):
     inp = keras.Input((5, 5, bands))
     h = keras.layers.Dense(6, activation="relu")(keras.layers.Flatten()(inp))
     backbone = keras.Model(inp, keras.layers.Dense(k, activation="softmax")(h))
-    small = dict(latent_dim=4, decoder_hidden_dim=8, classifier_hidden_dim=8,
-                 discriminator_hidden_dim=8, diffusion_hidden_dim=8, diffusion_T=5)
+    small = {
+        "latent_dim": 4,
+        "decoder_hidden_dim": 8,
+        "classifier_hidden_dim": 8,
+        "discriminator_hidden_dim": 8,
+        "diffusion_hidden_dim": 8,
+        "diffusion_T": 5,
+    }
     model = DAPM(backbone, k, **small).fit(
-        x, y, target, validation=(x[:16], y[:16]), target_validation=target[:16],
-        stage1_epochs=2, stage2_epochs=2, batch_size=32, verbose=False,
+        x,
+        y,
+        target,
+        validation=(x[:16], y[:16]),
+        target_validation=target[:16],
+        stage1_epochs=2,
+        stage2_epochs=2,
+        batch_size=32,
+        verbose=False,
     )
     assert len(model.history_["stage1"]) == 2 and len(model.history_["stage2"]) == 2
     p = model.predict_proba(x)
@@ -80,6 +93,8 @@ def test_dapm_trains_saves_loads_and_samples(tmp_path):
     model.save(tmp_path, "toy")
     again = DAPM.load(backbone, tmp_path, "toy")
     np.testing.assert_allclose(again.predict_proba(x), p, rtol=1e-5, atol=1e-6)
-    np.testing.assert_allclose(again.sample(x[:7], 3, seed=1, chunk=4), draws, atol=1e-5)
+    np.testing.assert_allclose(
+        again.sample(x[:7], 3, seed=1, chunk=4), draws, atol=1e-5
+    )
     with pytest.raises(ValueError):
         DAPM(backbone, k, unknown=1)

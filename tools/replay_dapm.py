@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from replay_scene import load_scene
 from sklearn.model_selection import train_test_split
 
 from clauq.benchmark import clustered_sets
@@ -17,7 +18,6 @@ from clauq.conformal import conformal_sets
 from clauq.ensemble import flip_rate
 from clauq.metrics import set_report
 from clauq.spatial import predict_scene, spatial_split
-from replay_scene import load_scene
 
 KEYS = {"AlexNet": "AlexNet_CNN", "GFNet": "GFNet", "ViT": "ViT_UNet"}
 ALPHA = 0.05
@@ -46,7 +46,12 @@ def stage10(model, x, y, masks, seed=42):
         ),
         "RC3P": conformal_sets(a, yc, b, ALPHA, "rc3p"),
         "ClusteredConformal": clustered_sets(
-            a, yc, b, ALPHA, clusters=4, random_state=seed,
+            a,
+            yc,
+            b,
+            ALPHA,
+            clusters=4,
+            random_state=seed,
             features=model.transform(xc),
         ),
         "RAPS": conformal_sets(a, yc, b, ALPHA, "raps", random_state=seed),
@@ -119,9 +124,15 @@ def train(backbone, x, y, masks, epochs, seed=42):
     xt, xtv = train_test_split(xt, test_size=0.10, random_state=seed, shuffle=True)
     model = DAPM(backbone, int(y.max()))
     model.fit(
-        xs, ys, xt,
-        validation=(xv, yv), target_validation=xtv,
-        stage1_epochs=epochs, stage2_epochs=epochs, seed=seed, verbose=False,
+        xs,
+        ys,
+        xt,
+        validation=(xv, yv),
+        target_validation=xtv,
+        stage1_epochs=epochs,
+        stage2_epochs=epochs,
+        seed=seed,
+        verbose=False,
     )
     return model
 
@@ -133,8 +144,12 @@ def main():
     parser.add_argument("model", choices=list(KEYS))
     parser.add_argument("output", type=Path)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--weights", type=Path, required=True, help="Backbone checkpoint")
-    parser.add_argument("--dapm", type=Path, help="Folder of study DAPM weights (replay)")
+    parser.add_argument(
+        "--weights", type=Path, required=True, help="Backbone checkpoint"
+    )
+    parser.add_argument(
+        "--dapm", type=Path, help="Folder of study DAPM weights (replay)"
+    )
     parser.add_argument("--config", type=Path, help="Study DAPM config JSON (replay)")
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--samples", type=int, default=30)
@@ -147,7 +162,9 @@ def main():
     from clauq.models import build_model
 
     x, y = load_scene(args.dataset, args.data)
-    backbone = build_model(args.model, (9, 9, x.shape[-1]), int(y.max()), weights=args.weights)
+    backbone = build_model(
+        args.model, (9, 9, x.shape[-1]), int(y.max()), weights=args.weights
+    )
     masks = spatial_split(y)
     result = {"dataset": args.dataset, "model": args.model, "mode": args.mode}
     if args.mode == "replay":
@@ -157,11 +174,16 @@ def main():
     else:
         t0 = time.perf_counter()
         model = train(backbone, x, y, masks, args.epochs)
-        result["stage08"] = {"history": model.history_, "runtime_sec": time.perf_counter() - t0}
+        result["stage08"] = {
+            "history": model.history_,
+            "runtime_sec": time.perf_counter() - t0,
+        }
         model.save(args.output / "weights", KEYS[args.model])
     lab = y > 0
     p = predict_scene(model, x)
-    result["dapm_overall_accuracy_labeled"] = float(np.mean(p[lab].argmax(1) == y[lab] - 1))
+    result["dapm_overall_accuracy_labeled"] = float(
+        np.mean(p[lab].argmax(1) == y[lab] - 1)
+    )
     result["stage10"] = stage10(model, x, y, masks)
     if not args.skip_09:
         result["stage09"] = stage09(model, x, y, args.samples)

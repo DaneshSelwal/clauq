@@ -39,7 +39,10 @@ def clustered_sets(
             raise ValueError("Provide one finite feature row per calibration sample")
         overall = f[fit].mean(0)
         profiles = np.array(
-            [f[fit][y[fit] == c].mean(0) if (y[fit] == c).any() else overall for c in range(k)]
+            [
+                f[fit][y[fit] == c].mean(0) if (y[fit] == c).any() else overall
+                for c in range(k)
+            ]
         )
     groups = KMeans(
         n_clusters=clusters, n_init=10, random_state=random_state

@@ -170,9 +170,7 @@ class DAPM:
         self.feature_dim = int(self.features.output.shape[-1])
         c = self.config
         latent = c["latent_dim"]
-        self.encoder = build_encoder(
-            self.feature_dim, latent, c["decoder_hidden_dim"]
-        )
+        self.encoder = build_encoder(self.feature_dim, latent, c["decoder_hidden_dim"])
         self.source_decoder = build_decoder(
             latent,
             self.feature_dim,
@@ -188,9 +186,7 @@ class DAPM:
         self.classifier = build_classifier(
             latent, num_classes, c["classifier_hidden_dim"]
         )
-        self.discriminator = build_discriminator(
-            latent, c["discriminator_hidden_dim"]
-        )
+        self.discriminator = build_discriminator(latent, c["discriminator_hidden_dim"])
         self.diffusion = build_diffusion(
             latent,
             num_classes,
@@ -254,7 +250,9 @@ class DAPM:
                     coef = (1.0 - al[i]) / tf.maximum(tf.sqrt(1.0 - ab[i]), 1e-8)
                     y = (y - coef * eps) / tf.maximum(tf.sqrt(al[i]), 1e-8)
                     if step > 1:
-                        noise = tf.random.stateless_normal((n, k), tf.stack([seed, step]))
+                        noise = tf.random.stateless_normal(
+                            (n, k), tf.stack([seed, step])
+                        )
                         y += tf.sqrt(tf.maximum(be[i], 1e-8)) * noise
                 return tf.nn.softmax(y, axis=-1)
 
@@ -313,7 +311,12 @@ class DAPM:
         features are computed once, as in the study.
         """
         y = np.asarray(y)
-        if y.ndim != 1 or len(y) != len(x) or y.min() < 0 or y.max() >= self.num_classes:
+        if (
+            y.ndim != 1
+            or len(y) != len(x)
+            or y.min() < 0
+            or y.max() >= self.num_classes
+        ):
             raise ValueError("Use one zero-based class index per source patch")
         if len(x_target) < batch_size:
             raise ValueError("Need at least one full batch of target patches")
@@ -472,11 +475,21 @@ class DAPM:
             **self.config,
             "weights": paths,
         }
-        (folder / f"{prefix}_dapm_full_config.json").write_text(json.dumps(cfg, indent=2))
+        (folder / f"{prefix}_dapm_full_config.json").write_text(
+            json.dumps(cfg, indent=2)
+        )
         return self
 
     @classmethod
-    def load(cls, backbone, folder, prefix, *, config=None, parts=("encoder", "classifier", "diffusion")):
+    def load(
+        cls,
+        backbone,
+        folder,
+        prefix,
+        *,
+        config=None,
+        parts=("encoder", "classifier", "diffusion"),
+    ):
         """Restore a model saved by :meth:`save` or by the study's stage 08 notebook.
 
         config is a path or dict; by default ``{prefix}_dapm_full_config.json`` in folder.
