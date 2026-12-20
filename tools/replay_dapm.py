@@ -17,7 +17,7 @@ from clauq.benchmark import clustered_sets
 from clauq.conformal import conformal_sets
 from clauq.ensemble import flip_rate
 from clauq.metrics import set_report
-from clauq.spatial import predict_scene, spatial_split
+from clauq.spatial import spatial_split
 
 KEYS = {"AlexNet": "AlexNet_CNN", "GFNet": "GFNet", "ViT": "ViT_UNet"}
 ALPHA = 0.05
@@ -179,11 +179,9 @@ def main():
             "runtime_sec": time.perf_counter() - t0,
         }
         model.save(args.output / "weights", KEYS[args.model])
-    lab = y > 0
-    p = predict_scene(model, x)
-    result["dapm_overall_accuracy_labeled"] = float(
-        np.mean(p[lab].argmax(1) == y[lab] - 1)
-    )
+    coords = np.argwhere(y > 0)
+    pred = model.predict_proba(patches(x, coords)).argmax(1)
+    result["dapm_overall_accuracy_labeled"] = float(np.mean(pred == y[y > 0] - 1))
     result["stage10"] = stage10(model, x, y, masks)
     if not args.skip_09:
         result["stage09"] = stage09(model, x, y, args.samples)
