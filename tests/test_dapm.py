@@ -98,3 +98,60 @@ def test_dapm_trains_saves_loads_and_samples(tmp_path):
     )
     with pytest.raises(ValueError):
         DAPM(backbone, k, unknown=1)
+
+
+def test_credit_targets_and_uncertainty():
+    from clauq.ensemble import credit_targets, credit_uncertainty, ensemble_report
+
+    rng = np.random.default_rng(3)
+    draws = rng.dirichlet(np.ones(4), (5, 20))
+    t = credit_targets(draws)
+    np.testing.assert_allclose(t["p_star"], draws.mean(0))
+    np.testing.assert_allclose(t["p_low"] + t["delta_p"], draws.max(0))
+    report = ensemble_report(draws)
+    np.testing.assert_allclose(t["au"][:, 0], report["aleatoric"], atol=1e-9)
+    u = credit_uncertainty(t["p_star"], t["p_low"], t["delta_p"], t["au"])
+    np.testing.assert_allclose(u["total"], report["total"], atol=1e-9)
+    np.testing.assert_allclose(u["epistemic"], report["epistemic"], atol=1e-9)
+    np.testing.assert_array_equal(u["sets"], report["sets"])
+    # Learned bounds need not be feasible; unchecked sets still keep the top lower bound.
+    lo = np.array([[0.6, 0.5, 0.1]])
+    hi = np.array([[0.55, 0.9, 0.2]])
+    np.testing.assert_array_equal(
+        credit_uncertainty(lo, lo, hi - lo, [0.1])["sets"], [[True, True, False]]
+    )
+
+
+def test_study_training_recipes_run():
+    pytest.importorskip("tensorflow")
+    from clauq.ensemble import credit_targets
+    from clauq.training import (
+        credit_predict,
+        member_probabilities,
+        train_backbone,
+        train_credit,
+        train_ensemble,
+    )
+
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 3, 64)
+    x = rng.normal(0, 0.3, (64, 9, 9, 3)).astype("float32")
+    x[..., 0] += y[:, None, None]
+    val = (x[:16], y[:16])
+    for name in ("AlexNet", "GFNet"):
+        model = train_backbone(name, x, y, val, 3, epochs=2, batch_size=32)
+        assert model.predict(x[:4], verbose=0).shape == (4, 3)
+    members = train_ensemble("GFNet", x, y, val, 3, members=2, epochs=1, batch_size=32)
+    draws = member_probabilities(members, x)
+    assert draws.shape == (2, 64, 3)
+    student = train_credit(
+        "GFNet",
+        x,
+        credit_targets(draws),
+        (x[:16], credit_targets(draws[:, :16])),
+        3,
+        epochs=1,
+        batch_size=32,
+    )
+    out = credit_predict(student, x[:5])
+    assert out["p_star"].shape == (5, 3) and out["au"].shape == (5, 1)
