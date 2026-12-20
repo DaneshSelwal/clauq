@@ -118,22 +118,32 @@ def multicp(name, folder, x, y, masks, windows=(3, 5, 7, 9), seed=0):
             scene, window=win, strength=0.5
         )
     for key, p in variants.items():
-        p = p.astype(float)
-        p /= p.sum(-1, keepdims=True)
+        p = np.asarray(p, dtype=float)
+        sums = p.sum(-1)
+        out[f"{key}/check"] = {
+            "shape": list(p.shape),
+            "nonfinite": int((~np.isfinite(p)).sum()),
+            "min": float(np.nanmin(p)),
+            "sum_range": [float(np.nanmin(sums)), float(np.nanmax(sums))],
+        }
+        p = p / p.sum(-1, keepdims=True)
         for score, kw in SCORES.items():
-            sets = multi_cp(
-                p[:, c],
-                yc,
-                p[:, e],
-                ALPHA,
-                decimals=4,
-                holdout=0.05,
-                holdout_seed=42,
-                random_state=seed,
-                **kw,
-            )
-            r = interval_report(sets, ye)
-            out[f"{key}/{score}"] = r
+            try:
+                sets = multi_cp(
+                    p[:, c],
+                    yc,
+                    p[:, e],
+                    ALPHA,
+                    decimals=4,
+                    holdout=0.05,
+                    holdout_seed=42,
+                    random_state=seed,
+                    **kw,
+                )
+            except ValueError as err:
+                out[f"{key}/{score}"] = {"error": str(err)}
+                continue
+            out[f"{key}/{score}"] = interval_report(sets, ye)
     return out
 
 
