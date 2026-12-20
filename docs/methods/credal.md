@@ -1,0 +1,50 @@
+# CREDIT and CreDE
+
+Both summarise disagreement inside a deep ensemble as probability intervals (credal sets). They are the
+study's stages 04 and 05.
+
+## CreDE: credal deep ensembles
+
+For \(M\) members, [`ensemble_report`](ensemble.md) returns the mean \(\bar p\). It also returns per-class
+bounds \(\underline p_k = \min_m p^{(m)}_k\) and \(\overline p_k = \max_m p^{(m)}_k\), and the decomposition
+
+\[
+\mathrm{TU} = H(\bar p), \qquad \mathrm{AU} = \tfrac1M \textstyle\sum_m H\big(p^{(m)}\big), \qquad
+\mathrm{EU} = \mathrm{TU} - \mathrm{AU},
+\]
+
+with entropies divided by \(\log K\). The credal set keeps label \(k\) when
+\(\overline p_k \ge \max_j \underline p_j\) (interval dominance).
+
+## CREDIT: distilled credal intervals
+
+Running \(M\) members at test time is expensive. CREDIT trains a single *student* with four heads on the
+ensemble's outputs:
+
+| Head | Target | Loss (weight) |
+|---|---|---|
+| `p_star` | \(\bar p\) | KL divergence (1) |
+| `p_low` | \(\underline p\) | squared error (0.5) |
+| `delta_p` | \(\overline p - \underline p\) | squared error (0.5) |
+| `au` | AU of the ensemble | squared error (0.5) |
+
+`clauq.ensemble.credit_targets(draws)` computes the targets, and `clauq.training.train_credit` trains the
+student. `credit_uncertainty(...)` turns the outputs into TU (the entropy of `p_star`), AU (capped at TU) and
+EU = TU − AU. It also gives bounds \([\underline p, \min(1, \underline p + \Delta p)]\) and their
+interval-dominance sets. The learned bounds need not form a valid credal set, so those sets use
+`credal_sets(..., check=False)`.
+
+```python
+from clauq.ensemble import credit_targets, credit_uncertainty
+from clauq.training import member_probabilities, train_credit, train_ensemble, credit_predict
+
+members = train_ensemble("GFNet", x_train, y_train, (x_val, y_val), num_classes=8)
+draws = member_probabilities(members, x_train)
+student = train_credit("GFNet", x_train, credit_targets(draws),
+                       (x_val, credit_targets(member_probabilities(members, x_val))), 8)
+u = credit_uncertainty(**credit_predict(student, x_test))
+```
+
+!!! note
+    Credal sets carry no coverage guarantee. On DIAS their coverage was 77–99%, depending on the model.
+    For a guarantee, calibrate \(\bar p\) or `p_star` with a [conformal score](scores.md).
