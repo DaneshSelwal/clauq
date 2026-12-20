@@ -202,13 +202,16 @@ def member_probabilities(models, x, batch_size=1024):
 
 
 def credit_student(name, input_shape, num_classes):
-    """CREDIT student: a fresh study backbone with four heads on its penultimate layer."""
+    """CREDIT student: a fresh study backbone with four heads on its penultimate layer.
+
+    Heads are created in the study's order so its ``*_CREDIT_best.keras`` weights load.
+    """
     base = build_model(name, input_shape, num_classes)
     f = base.layers[-2].output
     outputs = {
         "p_star": layers.Dense(num_classes, activation="softmax", name="p_star")(f),
-        "p_low": layers.Dense(num_classes, activation="sigmoid", name="p_low")(f),
         "delta_p": layers.Dense(num_classes, activation="sigmoid", name="delta_p")(f),
+        "p_low": layers.Dense(num_classes, activation="sigmoid", name="p_low")(f),
         "au": layers.Dense(1, activation="sigmoid", name="au")(f),
     }
     return keras.Model(base.input, outputs, name="CREDIT_Student")
