@@ -176,6 +176,10 @@ def test_smooth_probabilities_matches_the_study_loop():
     ref /= ref.sum(-1, keepdims=True)
     np.testing.assert_allclose(out, ref)
     np.testing.assert_allclose(smooth_probabilities(np.stack([p, p]))[1], ref)
+    sharp = np.zeros((64, 64, 8))
+    sharp[..., 0] = 1.0
+    sharp[::3, ::5] = np.eye(8)[3]
+    assert (smooth_probabilities(sharp, window=9) >= 0).all()
 
 
 def test_multicp_raps_scores_match_the_reference_formula():

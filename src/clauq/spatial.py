@@ -112,6 +112,8 @@ def smooth_probabilities(p, window=3, strength=0.5, iterations=1):
         mean = np.where(
             count[..., None] > 0, total / np.maximum(count[..., None], 1e-12), a
         )
+        # Clip rounding residue of the box-filter difference (about -1e-16).
+        mean = np.maximum(mean, 0.0)
         a = (1.0 - strength) * a + strength * mean
         a = a / np.maximum(a.sum(-1, keepdims=True), 1e-12)
     return a
