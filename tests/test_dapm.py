@@ -155,3 +155,89 @@ def test_study_training_recipes_run():
     )
     out = credit_predict(student, x[:5])
     assert out["p_star"].shape == (5, 3) and out["au"].shape == (5, 1)
+
+
+def test_smooth_probabilities_matches_the_study_loop():
+    from clauq.spatial import smooth_probabilities
+
+    rng = np.random.default_rng(1)
+    p = rng.dirichlet(np.ones(3), (4, 5))
+    out = smooth_probabilities(p, window=3, strength=0.5)
+    ref = p.copy()
+    for r in range(4):
+        for c in range(5):
+            nb = [
+                p[r + dr, c + dc]
+                for dr in (-1, 0, 1)
+                for dc in (-1, 0, 1)
+                if (dr or dc) and 0 <= r + dr < 4 and 0 <= c + dc < 5
+            ]
+            ref[r, c] = 0.5 * p[r, c] + 0.5 * np.mean(nb, axis=0)
+    ref /= ref.sum(-1, keepdims=True)
+    np.testing.assert_allclose(out, ref)
+    np.testing.assert_allclose(smooth_probabilities(np.stack([p, p]))[1], ref)
+
+
+def test_multicp_raps_scores_match_the_reference_formula():
+    from clauq.conformal import scores
+
+    rng = np.random.default_rng(2)
+    p = rng.dirichlet(np.ones(6), 50)
+    u = np.random.default_rng(7).random((50, 1))
+    got = scores(
+        p,
+        "raps",
+        penalty=0.05,
+        k_reg=5,
+        rng=np.random.default_rng(7),
+        penalty_offset=True,
+    )
+    order = np.argsort(-p, axis=1, kind="stable")
+    srt = np.take_along_axis(p, order, 1) + np.array([0] * 5 + [0.05])
+    ref = srt.cumsum(1) - (1 - u) * srt
+    np.testing.assert_allclose(got, np.take_along_axis(ref, np.argsort(order, 1), 1))
+
+
+def test_multi_cp_study_protocol_keeps_coverage():
+    from clauq.conformal import multi_cp
+
+    rng = np.random.default_rng(4)
+    heads, n, k = 3, 600, 5
+    base = rng.dirichlet(np.ones(k) * 0.7, 2 * n)
+    y = np.array([rng.choice(k, p=q) for q in base])
+    draws = np.stack(
+        [0.8 * base + 0.2 * rng.dirichlet(np.ones(k), 2 * n) for _ in range(heads)]
+    )
+    sets = multi_cp(
+        draws[:, :n],
+        y[:n],
+        draws[:, n:],
+        0.1,
+        decimals=4,
+        holdout=0.05,
+        method="saps",
+        weight=0.3,
+        random_state=0,
+    )
+    assert sets.shape == (n, k)
+    assert sets[np.arange(n), y[n:]].mean() >= 0.85
+
+
+def test_multihead_models_build_and_return_head_stacks():
+    pytest.importorskip("tensorflow")
+    from clauq.multihead import build_multihead, head_probabilities, load_multihead
+
+    x = np.random.default_rng(0).random((4, 9, 9, 3)).astype("float32")
+    for name in ("AlexNet", "GFNet", "ViT"):
+        model = build_multihead(name, (9, 9, 3), 5, heads=3)
+        p = head_probabilities(model, x)
+        assert p.shape == (3, 4, 5)
+        np.testing.assert_allclose(p.sum(-1), 1, atol=1e-5)
+    import tempfile
+    from pathlib import Path
+
+    path = Path(tempfile.mkdtemp()) / "vit.keras"
+    model.save(path)
+    np.testing.assert_allclose(
+        head_probabilities(load_multihead(path), x), p, atol=1e-5
+    )

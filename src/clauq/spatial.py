@@ -83,6 +83,40 @@ def spatial_split(labels, block=10, patch=9, random_state=42):
     return masks
 
 
+def smooth_probabilities(p, window=3, strength=0.5, iterations=1):
+    """Blend each pixel's probabilities with the mean of its in-image neighbours.
+
+    p has shape (height, width, classes), or (heads, height, width, classes) to smooth
+    every head. Each pass sets p <- (1 - strength) p + strength * neighbour mean and
+    renormalises. Neighbours outside the image are left out (no edge padding). This is
+    the probability smoothing of the study's spatial Multi-CP (stage 11).
+    """
+    from scipy.ndimage import uniform_filter
+
+    a = np.asarray(p, dtype=np.float64)
+    if a.ndim == 4:
+        return np.stack(
+            [smooth_probabilities(h, window, strength, iterations) for h in a]
+        )
+    if a.ndim != 3 or not np.isfinite(a).all():
+        raise ValueError("Expected finite (height, width, classes) probabilities")
+    if not isinstance(window, int) or window < 3 or window % 2 == 0:
+        raise ValueError("window must be an odd integer of at least 3")
+    if not 0 <= strength <= 1 or not isinstance(iterations, int) or iterations < 0:
+        raise ValueError("Use 0 <= strength <= 1 and a nonnegative integer iterations")
+    w = window
+    ones = np.ones(a.shape[:2])
+    count = uniform_filter(ones, size=w, mode="constant") * w * w - ones
+    for _ in range(iterations):
+        total = uniform_filter(a, size=(w, w, 1), mode="constant") * w * w - a
+        mean = np.where(
+            count[..., None] > 0, total / np.maximum(count[..., None], 1e-12), a
+        )
+        a = (1.0 - strength) * a + strength * mean
+        a = a / np.maximum(a.sum(-1, keepdims=True), 1e-12)
+    return a
+
+
 def sacp_scores(scene, window=3, strength=0.5, *, seed=42, iterations=1):
     """Stage 02 randomized APS on a whole scene, with replicated edge pixels.
 
