@@ -24,6 +24,8 @@ BATCH_SIZE = 128
 EPOCHS = 100
 LEARNING_RATE = 3e-4
 ALEXNET_LR = (0.01, 0.02, 0.005)  # start, max, min
+# The study's stage 04 notebooks train the Adam students at 3e-4, except these scenes.
+CREDIT_LEARNING_RATE = {"indian_pines": 1e-4, "pavia_university": 1e-4}
 
 
 def seed_everything(seed):
@@ -229,13 +231,15 @@ def train_credit(
     seed=42,
     checkpoint=None,
     verbose=0,
+    learning_rate=LEARNING_RATE,
 ):
     """Stage 04: distil ensemble targets into a CREDIT student.
 
     targets and the second item of validation are dicts from
     :func:`clauq.ensemble.credit_targets`. Losses: KL on p_star (weight 1) and
     squared error on p_low, delta_p and au (weight 0.5 each). AlexNet uses Adagrad
-    at 0.01, the others Adam at 3e-4; the best validation loss is restored.
+    at 0.01, the others Adam at learning_rate (3e-4; the study used 1e-4 on the scenes
+    in :data:`CREDIT_LEARNING_RATE`). The best validation loss is restored.
     """
     x = np.asarray(x, np.float32)
     xv, tv = validation
@@ -246,7 +250,7 @@ def train_credit(
     student.compile(
         optimizer=keras.optimizers.Adagrad(learning_rate=0.01)
         if name == "AlexNet"
-        else keras.optimizers.Adam(learning_rate=LEARNING_RATE),
+        else keras.optimizers.Adam(learning_rate=learning_rate),
         loss={
             "p_star": keras.losses.KLDivergence(),
             "p_low": keras.losses.MeanSquaredError(),

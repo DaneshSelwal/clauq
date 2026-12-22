@@ -152,9 +152,21 @@ def test_study_training_recipes_run():
         3,
         epochs=1,
         batch_size=32,
+        learning_rate=1e-4,
     )
+    lr = student.optimizer.learning_rate
+    assert float(lr.numpy() if hasattr(lr, "numpy") else lr) == pytest.approx(1e-4)
     out = credit_predict(student, x[:5])
     assert out["p_star"].shape == (5, 3) and out["au"].shape == (5, 1)
+
+
+def test_credit_learning_rates_follow_the_study_notebooks():
+    pytest.importorskip("tensorflow")
+    from clauq.training import CREDIT_LEARNING_RATE, LEARNING_RATE
+
+    # Stage 04 notebooks: Indian Pines and Pavia University 1e-4, the other eight 3e-4.
+    assert LEARNING_RATE == 3e-4
+    assert CREDIT_LEARNING_RATE == {"indian_pines": 1e-4, "pavia_university": 1e-4}
 
 
 def test_smooth_probabilities_matches_the_study_loop():
