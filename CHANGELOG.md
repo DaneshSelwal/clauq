@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-23)
 
 * DAPM (`clauq.dapm`): a variational latent space with domain alignment and label diffusion on a frozen
   backbone, sampling, flip-rate uncertainty, and loading of the study's weights (stages 08 to 10).
@@ -12,7 +12,19 @@
   (stage 07). `smooth_probabilities` for spatial Multi-CP (stage 11).
 * Clustered CP can group classes by mean feature embeddings (`features=`).
 * `tools/replay_dapm.py` and `tools/replay_stages.py` recompute stages 04, 05, 07, 09, 10 and 11 from the
-  study's checkpoints.
+  study's checkpoints; verified on Kaggle T4 for nine scenes (stages 04, 05 and 10 exact, the randomized
+  stages within seed variation).
+* `train_credit(learning_rate=...)` and `CREDIT_LEARNING_RATE`: the study trained the CREDIT students at 1e-4
+  on Indian Pines and Pavia University and at 3e-4 elsewhere.
+* `tools/run_end_to_end.py` retrains and analyses every stage on one scene; Indian Pines finished all 30
+  steps on a T4. New docs page: End-to-end pipeline.
+* GPU test suite: 56 passed on a Kaggle T4.
+
+Known gaps:
+
+* Pavia Centre was not checked: the study archive has no checkpoints for it.
+* ViT CREDIT retrained on Indian Pines: the study's saved model reaches 72.9% accuracy; six retrained seeds
+  average 67.1% (range 63.7% to 74.0%).
 
 ## 0.1.0 (2026-12-19)
 

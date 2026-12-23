@@ -1,4 +1,4 @@
-# Replaying DIAS and 6-Band
+# Replaying the study
 
 We restored six trained checkpoints and ran inference on the original [DIAS](https://www.kaggle.com/datasets/daneshselwal/dias-dataset-k01) and [6-Band](https://www.kaggle.com/datasets/daneshselwal/dias-6-bands-data) scenes. The reference is the [v2 classification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis/tree/736d6f6d22a9f49a084c889ede52ef1b979f584d). No models were retrained.
 
@@ -25,7 +25,31 @@ The study's SACP uses a single threshold, then measures coverage separately for 
 
 For a separate experiment, `--class-conditional` fits one threshold per class. On 6-Band ViT with a 3×3 window, class ID 6 improved from 23/68 to 57/68 covered pixels. Mean set size increased from 2.58 to 3.01 labels and overall coverage moved from 95.52% to 95.43%. The minimum class coverage increased in all 24 window and model combinations. Average set size grew in 16. See the [experimental results](results/conditional.csv).
 
-Only 30 of 42 original overall scores reached 95%. Spatial dependence can invalidate exchangeability. Treat these as observed results on two fixed splits. RC3P here follows the notebook's calibration-only rank search. It uses the same calibration data for selecting rank limits and fitting thresholds. These checks do not establish a new guarantee or cover clustered CP, RAPS, multi-head training or the other eight scenes.
+Only 30 of 42 original overall scores reached 95%. Spatial dependence can invalidate exchangeability. Treat these as observed results on two fixed splits. RC3P here follows the notebook's calibration-only rank search. It uses the same calibration data for selecting rank limits and fitting thresholds. These checks do not establish a new guarantee. The later replays below extend them to the other stages and scenes.
+
+## All stages on nine scenes
+
+In version 0.2.0 `tools/replay_stages.py` and `tools/replay_dapm.py` load the study's CREDIT, ensemble,
+seven-head and DAPM checkpoints and recompute stages 04, 05, 07, 09, 10 and 11. They ran on Kaggle T4 GPUs for
+DIAS, 6-Band, 372-Band, Achla, Hisar-3, Hissar-25, Indian Pines, ETM-108 (multispectral) and Pavia University.
+
+* Stages 04 (CREDIT), 05 (CreDE) and 10 (CP on the DAPM latent) matched the study's tables exactly, apart from
+  one CreDE pixel out of 623,166 on 372-Band GFNet and a 2e-5 float difference in stage 10 on Hisar-3.
+* Stages 07 and 11 (Multi-CP), 09 (label-diffusion sampling) and RAPS use random draws, so they match only
+  within seed-to-seed variation. For example, 6-Band AlexNet stage 09 gave 0.7496 accuracy against 0.7498, and
+  its RAPS coverage differed by two test pixels. On Achla, Multi-CP set size varied by up to 0.5 classes
+  across six seeds.
+* CREDIT NLL is computed like the study's, with `sklearn.metrics.log_loss` on float32 output.
+
+The 6-Band AlexNet DAPM run uses the intact baseline checkpoint from the study's Kaggle run
+`daneshjangra/cla29-11-2026-05-34` (SHA-256 in the section below), because the copy on Hugging Face is damaged.
+
+### Known gaps
+
+* **Pavia Centre was not checked.** The study archive has no checkpoints for it.
+* **ViT CREDIT retrained on Indian Pines** averages 0.671 accuracy over six seeds (range 0.637 to 0.740)
+  against 0.729 for the study's saved model. The saved model itself replays exactly. See the
+  [end-to-end pipeline](pipeline.md).
 
 ## Run the replay
 

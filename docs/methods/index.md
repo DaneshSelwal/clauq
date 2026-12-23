@@ -26,5 +26,5 @@ are. The pages below give the definitions, the guarantee each one has, and what 
 ## Scope
 
 The [study replay](../study.md) covers three optional TensorFlow backbones, split and class-conditional
-prediction, RC3P and SACP on DIAS and 6-Band. CREDIT and DAPM training and the remaining notebook stages are
-outside this comparison.
+prediction, RC3P and SACP on DIAS and 6-Band, and from version 0.2.0 CREDIT, CreDE, Multi-CP and DAPM on nine
+scenes. The [end-to-end pipeline](../pipeline.md) retrains every stage on one scene.

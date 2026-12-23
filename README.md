@@ -56,8 +56,11 @@ From saved probabilities: `clauq-run predictions.npz --method all`. For a classi
 clauq restores the AlexNet, GFNet and ViT-UNet checkpoints of the
 [Classification Uncertainty Quantification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis)
 and reproduces its split, class-conditional, RC3P and SACP results on DIAS and 6-Band: 42 overall and 315
-per-class coverage values matched ([results](https://daneshselwal.github.io/clauq/study/)). The other study
-stages (CREDIT, DAPM, multi-head training) and the other eight scenes are not reproduced yet.
+per-class coverage values matched ([results](https://daneshselwal.github.io/clauq/study/)). Version 0.2.0 adds
+the remaining stages (CREDIT, CreDE, multi-head, Multi-CP, DAPM) and replays them from the study's
+checkpoints on nine scenes; Pavia Centre has no checkpoints and was not checked.
+`tools/run_end_to_end.py` retrains everything on one scene
+([pipeline](https://daneshselwal.github.io/clauq/pipeline/)).
 
 ## Repository layout
 

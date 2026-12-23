@@ -112,7 +112,8 @@ nav:
       - DAPM: methods/dapm.md
       - Metrics: methods/metrics.md
   - Use cases:
-      - DIAS and 6-Band replay: study.md
+      - Replaying the study: study.md
+      - End-to-end pipeline: pipeline.md
       - Measuring variation across splits: benchmark.md
   - API reference:
       - api/index.md
