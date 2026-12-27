@@ -19,12 +19,23 @@ The NPZ must contain:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--method` | `lac` | `lac`, `aps`, `raps`, `saps`, `rc3p`, or `all` |
+| `--method` | `lac` | `lac`, `aps`, `raps`, `saps`, `class_conditional`, `clustered`, `rc3p`, `multi_cp`, or `all` |
 | `--alpha` | 0.1 | target miscoverage |
+| `--param` | none | `NAME=VALUE`, a constructor argument of the method; repeat for more |
+| `--bins` | 15 | confidence bins of the calibration error |
+| `--output` | none | also write the report to this JSON file |
+| `--config` | none | JSON file with these settings; options on the command line win |
+
+`multi_cp` needs `cal` and `test` shaped (heads, n, K). The settings are the fields of
+[`RunConfig`](../api/pipeline.md) and are checked before any data is read. As a file:
+
+```json
+{"file": "predictions.npz", "method": "raps", "alpha": 0.05, "params": {"penalty": 0.05, "k_reg": 2}}
+```
 
 With one method, the output has the classification metrics (accuracy, ECE, Brier, NLL) and the set report
 (coverage, mean size, empty and singleton rates, per-class coverage). With `all`, it compares LAC, APS,
-RAPS, SAPS, class-conditional LAC and clustered LAC on the same arrays ([`compare`](../api/metrics.md)).
+RAPS, SAPS, class-conditional LAC and clustered LAC on the same arrays ([`compare`](../api/pipeline.md)).
 
 ```python
 import numpy as np

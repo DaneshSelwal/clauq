@@ -10,8 +10,12 @@ import numpy as np
 import pytest
 from sklearn.naive_bayes import GaussianNB
 
-from clauq.benchmark import clustered_sets
-from clauq.conformal import SplitConformalClassifier, conformal_sets, multi_cp
+from clauq.conformal import (
+    SplitConformalClassifier,
+    clustered_sets,
+    conformal_sets,
+    multi_cp,
+)
 
 pytestmark = pytest.mark.statistical
 

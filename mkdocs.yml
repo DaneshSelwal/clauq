@@ -100,6 +100,7 @@ nav:
       - Command-line tools: guide/cli.md
       - Spatial scenes: guide/scenes.md
       - Training the study models: guide/training.md
+      - Adding a method: guide/new-method.md
   - Methods (theory):
       - methods/index.md
       - Conformal foundations: methods/foundations.md
@@ -117,11 +118,13 @@ nav:
       - Measuring variation across splits: benchmark.md
   - API reference:
       - api/index.md
+      - The common rule: api/base.md
       - clauq.conformal: api/conformal.md
-      - clauq.metrics and clauq.benchmark: api/metrics.md
       - clauq.ensemble: api/ensemble.md
-      - clauq.spatial and clauq.scene: api/spatial.md
-      - Models, training, multi-head and DAPM: api/models.md
+      - clauq.spatial: api/spatial.md
+      - clauq.metrics: api/metrics.md
+      - clauq.pipeline: api/pipeline.md
+      - clauq.models: api/models.md
   - Bibliography: bibliography.md
   - Authors: authors.md
   - Credits and licenses: credits.md

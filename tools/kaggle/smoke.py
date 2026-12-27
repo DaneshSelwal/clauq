@@ -12,11 +12,10 @@ from sklearn.datasets import load_digits, load_iris, load_wine
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
-from clauq.benchmark import compare
 from clauq.conformal import SplitConformalClassifier, multi_cp
 from clauq.ensemble import ensemble_report
-from clauq.scene import evaluate_scene
-from clauq.spatial import spatial_split
+from clauq.pipeline import compare
+from clauq.spatial import evaluate_scene, spatial_split
 
 
 def check_table(loader):

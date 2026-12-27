@@ -51,7 +51,7 @@ def scene_predict(fn, x, rows=16):
 
 
 def credit(name, folder, x, y, masks):
-    from clauq.training import credit_predict, credit_student
+    from clauq.models.training import credit_predict, credit_student
 
     student = credit_student(name, (9, 9, x.shape[-1]), int(y.max()))
     student.load_weights(str(folder / f"{KEYS[name]}_CREDIT_best.keras"))
@@ -107,7 +107,7 @@ def crede(name, folder, x, y, masks):
 
 
 def multicp(name, folder, x, y, masks, windows=(3, 5, 7, 9), seed=0):
-    from clauq.multihead import head_probabilities, load_multihead
+    from clauq.models.multihead import head_probabilities, load_multihead
 
     path = folder / f"{KEYS[name]}_MultiHead_best.keras"
     try:

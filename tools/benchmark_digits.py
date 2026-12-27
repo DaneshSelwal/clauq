@@ -10,7 +10,7 @@ from sklearn.datasets import load_digits
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
-from clauq.benchmark import compare
+from clauq.pipeline import compare
 
 
 def run(seed):

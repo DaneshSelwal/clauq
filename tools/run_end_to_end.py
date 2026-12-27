@@ -24,13 +24,10 @@ sys.path.insert(0, str(REPO / "tools"))
 from replay_dapm import patches
 from replay_scene import load_scene
 
-from clauq.benchmark import compare
 from clauq.ensemble import credit_targets
 from clauq.metrics import classification_report
-from clauq.multihead import train_multihead
-from clauq.scene import evaluate_scene
-from clauq.spatial import predict_scene, spatial_split
-from clauq.training import (
+from clauq.models.multihead import train_multihead
+from clauq.models.training import (
     CREDIT_LEARNING_RATE,
     LEARNING_RATE,
     member_probabilities,
@@ -38,6 +35,8 @@ from clauq.training import (
     train_credit,
     train_ensemble,
 )
+from clauq.pipeline import compare
+from clauq.spatial import evaluate_scene, predict_scene, spatial_split
 
 if len(sys.argv) != 4:
     sys.exit(__doc__)

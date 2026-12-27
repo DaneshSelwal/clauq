@@ -1,6 +1,6 @@
 # Domain-adaptive probabilistic model (DAPM)
 
-`clauq.dapm.DAPM` puts a probabilistic head on a frozen patch classifier. It is the study's stages 08 to 10.
+`clauq.models.dapm.DAPM` puts a probabilistic head on a frozen patch classifier. It is the study's stages 08 to 10.
 The backbone's penultimate activations \(f(x)\) are the input. Labelled pixels form the *source* domain and
 unlabelled pixels of the same scene the *target* domain.
 
@@ -39,7 +39,7 @@ at weight 0.5. Stage 1 networks stay frozen.
   uncertain when more than 5% of draws pick another class (stage 09).
 
 ```python
-from clauq.dapm import DAPM
+from clauq.models.dapm import DAPM
 from clauq.ensemble import flip_rate
 
 dapm = DAPM(backbone, num_classes=8).fit(x_train, y_train, x_unlabelled,

@@ -17,14 +17,14 @@ python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
 
 | Extra | Installs | Needed for |
 |---|---|---|
-| `models` | TensorFlow ≥ 2.16 | `clauq.models`: the study's AlexNet, GFNet and ViT-UNet |
+| `models` | TensorFlow ≥ 2.16 | `clauq.models`: the study's AlexNet, GFNet and ViT-UNet, their training, multi-head models and DAPM |
 | `dev` | pytest, ruff, MkDocs, build, twine | tests, lint and this website |
 
 ```sh
 python -m pip install "clauq[models]"
 ```
 
-`clauq.models` is the only module that imports TensorFlow, and only when you import it.
+`clauq.models` is the only part that imports TensorFlow, and only when you import it.
 
 ## From a clone
 

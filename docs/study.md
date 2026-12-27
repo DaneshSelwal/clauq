@@ -85,8 +85,7 @@ For a custom model, pass a callable that accepts batches of shape (N, 9, 9, band
 Use the same held-out pixels, class order and target for each classifier. The example takes one probability cube so all three methods see identical predictions. The scene interface uses labels 1 through C, while the array interface uses indices 0 through C−1.
 
 ```python
-from clauq.spatial import predict_scene
-from clauq.scene import evaluate_scene
+from clauq.spatial import evaluate_scene, predict_scene
 from clauq.conformal import rc3p_sets
 from clauq.metrics import set_report
 

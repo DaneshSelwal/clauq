@@ -7,22 +7,22 @@ and [training the study models](../guide/training.md).
 
 ::: clauq.models.build_model
 
-## clauq.training
+## clauq.models.training
 
-::: clauq.training.train_backbone
-::: clauq.training.train_ensemble
-::: clauq.training.member_probabilities
-::: clauq.training.credit_student
-::: clauq.training.train_credit
-::: clauq.training.credit_predict
+::: clauq.models.training.train_backbone
+::: clauq.models.training.train_ensemble
+::: clauq.models.training.member_probabilities
+::: clauq.models.training.credit_student
+::: clauq.models.training.train_credit
+::: clauq.models.training.credit_predict
 
-## clauq.multihead
+## clauq.models.multihead
 
-::: clauq.multihead.build_multihead
-::: clauq.multihead.train_multihead
-::: clauq.multihead.load_multihead
-::: clauq.multihead.head_probabilities
+::: clauq.models.multihead.build_multihead
+::: clauq.models.multihead.train_multihead
+::: clauq.models.multihead.load_multihead
+::: clauq.models.multihead.head_probabilities
 
-## clauq.dapm
+## clauq.models.dapm
 
-::: clauq.dapm.DAPM
+::: clauq.models.dapm.DAPM

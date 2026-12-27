@@ -53,5 +53,5 @@ clauq is an independent library inspired by the
 [Classification Uncertainty Quantification study](https://github.com/DaneshSelwal/Classification_Uncertainty_Quantification_Analysis).
 It restores the study's AlexNet, GFNet and ViT-UNet checkpoints and reproduces its split,
 class-conditional, RC3P and SACP results on DIAS and 6-Band: 42 overall and 315 per-class coverage values
-matched ([details](study.md)). The other stages of the study (CREDIT, DAPM, multi-head training) and the
-other eight scenes are not reproduced.
+matched ([details](study.md)). CREDIT, CreDE, Multi-CP and DAPM are replayed from the study's checkpoints on
+nine scenes. Pavia Centre has no checkpoints and was not checked.

@@ -31,7 +31,7 @@ models = ["tensorflow>=2.16"]
 dev = ["pytest", "ruff", "mkdocs-material", "mkdocstrings[python]>=0.26", "build", "twine"]
 
 [project.scripts]
-clauq-scene = "clauq.scene:main"
+clauq-scene = "clauq.spatial.scene:main"
 clauq-run = "clauq.pipeline:main"
 
 [tool.hatch.version]
