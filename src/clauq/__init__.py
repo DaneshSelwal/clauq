@@ -40,8 +40,7 @@ __all__ = [
 _SUBPACKAGES = {"conformal", "ensemble", "metrics", "pipeline", "spatial"}
 
 
-# Loaded on first use. Importing scikit-learn before TensorFlow changes the last digits
-# of multi-threaded training, so "import clauq" must not import it.
+# Loaded on first use, so that "import clauq" stays as light as in 0.2.0.
 def __getattr__(name):
     if name in _SUBPACKAGES:
         return import_module(f"{__name__}.{name}")

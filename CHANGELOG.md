@@ -2,7 +2,9 @@
 
 ## 0.3.0 (not released yet)
 
-Fixes and a clearer layout. The methods give the same numbers as 0.2.0; a new check compares them on GitHub Actions.
+Fixes and a clearer layout. A new check on GitHub Actions compares every method with 0.2.0 on small seeded data, and
+all results are identical. For ensemble and CREDIT training this holds on one CPU thread. On several threads training
+does not repeat exactly in 0.2.0 or in this version: repeated runs differ by up to about 3e-6 in the probabilities.
 
 * The code is grouped into `conformal`, `ensemble`, `spatial`, `metrics`, `pipeline` and `models`.
 * Every method is now also a class with the same calls: `fit`, `predict`, `predict_proba`, `predict_set` and

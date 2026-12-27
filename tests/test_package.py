@@ -51,6 +51,14 @@ def test_moved_tensorflow_modules_still_import_and_warn(module):
         assert getattr(old, name) is getattr(new, name)
 
 
+def test_names_loaded_on_first_use_are_all_there():
+    names = {}
+    exec("from clauq import *", names)  # noqa: S102
+    assert set(clauq.__all__) <= set(names) and set(clauq.__all__) <= set(dir(clauq))
+    with pytest.raises(AttributeError, match="nothing"):
+        clauq.nothing  # noqa: B018
+
+
 def test_import_is_light_and_does_not_load_tensorflow():
     code = (
         "import sys, clauq; assert 'sklearn' not in sys.modules; "

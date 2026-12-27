@@ -16,7 +16,8 @@ Include a small regression test with each fix. A new method is one class; see [A
 
 `tests/` has one file per area. `test_contract.py` checks that every registered method follows the common rule. The
 "Same numbers as 0.2.0" workflow (`tools/parity/`) runs the same seeded problems with clauq 0.2.0 from PyPI and with
-your code and requires identical results.
+your code and requires identical results. Training is compared on one thread, because on several threads even 0.2.0
+does not repeat itself exactly; `tools/parity/repeat.py` measures that.
 
 ## Releasing
 

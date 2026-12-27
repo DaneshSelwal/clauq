@@ -1,9 +1,8 @@
 name: Training repeats
 
 # Measures how much the training results of one version vary between runs, next to the
-# difference between 0.2.0 and this code.
+# difference between 0.2.0 and this code. Run it by hand after changing the training code.
 on:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

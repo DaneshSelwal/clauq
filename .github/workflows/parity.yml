@@ -2,6 +2,8 @@ name: Same numbers as 0.2.0
 
 # Runs the same small seeded problems with clauq 0.2.0 from PyPI and with this code, in one
 # environment, and requires identical results. The job summary lists what is not covered.
+# Training runs on one thread: on several, 0.2.0 does not repeat itself exactly either
+# (measured by the "Training repeats" workflow).
 on:
   push:
     branches: [main]
@@ -34,6 +36,12 @@ jobs:
           python -m pip install ".${{ matrix.extra }}"
           python -m pip install --no-deps --target "$RUNNER_TEMP/clauq-0.2.0" clauq==0.2.0
           python -m pip list | grep -Ei "^(numpy|scipy|scikit-learn|tensorflow|keras) "
+      - name: Use one thread for training
+        if: matrix.group == 'training'
+        run: |
+          echo "TF_NUM_INTRAOP_THREADS=1" >> "$GITHUB_ENV"
+          echo "TF_NUM_INTEROP_THREADS=1" >> "$GITHUB_ENV"
+          echo "OMP_NUM_THREADS=1" >> "$GITHUB_ENV"
       - name: Results with 0.2.0
         run: |
           PYTHONPATH="$RUNNER_TEMP/clauq-0.2.0" python tools/parity/cases.py ${{ matrix.group }} "$RUNNER_TEMP/old" 0.2.0

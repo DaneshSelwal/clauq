@@ -23,5 +23,9 @@ training data.
 
 !!! warning "Reproducibility"
     GPU training is not bit-for-bit repeatable, so retraining gives models that differ from the study's.
+    CPU training on several threads is not either: in small test runs with a fixed seed and TensorFlow's
+    deterministic operations, ensemble and CREDIT probabilities differed by up to about 3e-6 between runs, in
+    0.2.0 and in 0.3.0 alike. On one thread (`TF_NUM_INTRAOP_THREADS=1`, `TF_NUM_INTEROP_THREADS=1`,
+    `OMP_NUM_THREADS=1`) all repeats were identical.
     To reproduce the study's numbers exactly, load its checkpoints (see the [replay page](../study.md)).
     The study's own multi-head checkpoints load with `clauq.models.multihead.load_multihead`.
