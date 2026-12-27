@@ -4,7 +4,7 @@ Run it once with clauq 0.2.0 and once with the new code; ``compare.py`` then che
 both files hold the same numbers. Only names that exist in 0.2.0 may be used here.
 
     python tools/parity/cases.py core OUTPUT_DIR EXPECTED_VERSION
-    python tools/parity/cases.py tensorflow OUTPUT_DIR EXPECTED_VERSION --load-from OLD_DIR
+    python tools/parity/cases.py models OUTPUT_DIR EXPECTED_VERSION --load-from OLD_DIR
 
 ``--load-from`` also loads the files that the 0.2.0 run saved.
 """
@@ -21,8 +21,6 @@ from pathlib import Path
 import data
 import numpy as np
 
-CASES = {"core": {}, "tensorflow": {}}
-COVERS = {"core": {}, "tensorflow": {}}
 MODULES = {
     "core": (
         "conformal",
@@ -33,8 +31,14 @@ MODULES = {
         "scene",
         "spatial",
     ),
-    "tensorflow": ("models", "training", "multihead", "dapm"),
+    # The TensorFlow groups run as separate jobs.
+    "models": ("models",),
+    "training": ("training",),
+    "multihead": ("multihead",),
+    "dapm": ("dapm",),
 }
+CASES = {group: {} for group in MODULES}
+COVERS = {group: {} for group in MODULES}
 
 
 def case(group, *covers):
@@ -346,7 +350,7 @@ def reset(seed=0):
 
 
 @case(
-    "tensorflow",
+    "models",
     "models.PatchExtractor",
     "models.PatchPositionEncoder",
     "models.PatchEncoderWithCLS",
@@ -380,7 +384,7 @@ def models(work, load):
 
 
 @case(
-    "tensorflow",
+    "training",
     "training.seed_everything",
     "training.compile_study",
     "training.train_backbone",
@@ -432,7 +436,7 @@ def training(work, load):
 
 
 @case(
-    "tensorflow",
+    "multihead",
     "multihead.build_multihead",
     "multihead.load_multihead",
     "multihead.head_probabilities",
@@ -480,7 +484,7 @@ def multihead(work, load):
 
 
 @case(
-    "tensorflow",
+    "dapm",
     "dapm.DAPM",
     "dapm.Sampling",
     "dapm.GradientReversal",
@@ -569,7 +573,7 @@ def main():
     print("clauq", clauq.__version__, "from", clauq.__file__)
     if clauq.__version__ != args.version:
         sys.exit(f"Expected clauq {args.version}")
-    if args.group == "tensorflow":
+    if args.group != "core":
         import tensorflow as tf
 
         tf.config.experimental.enable_op_determinism()

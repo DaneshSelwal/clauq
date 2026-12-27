@@ -2,7 +2,11 @@ name: Same numbers as 0.2.0
 
 # Runs the same small seeded problems with clauq 0.2.0 from PyPI and with this code, in one
 # environment, and requires identical results. The job summary lists what is not covered.
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -13,7 +17,10 @@ jobs:
       matrix:
         include:
           - {group: core, extra: ""}
-          - {group: tensorflow, extra: "[models]"}
+          - {group: models, extra: "[models]"}
+          - {group: training, extra: "[models]"}
+          - {group: multihead, extra: "[models]"}
+          - {group: dapm, extra: "[models]"}
     env:
       PYTHONHASHSEED: "0"
       TF_CPP_MIN_LOG_LEVEL: "2"

@@ -202,8 +202,10 @@ def dapm(old):
 
 
 def method_checks(group, old):
-    if group == "tensorflow":
+    if group == "dapm":
         return {"dapm": dapm(old)}
+    if group != "core":
+        return {}
     return {
         "lac": lac,
         "aps": ranked("aps", None, None),
@@ -239,7 +241,7 @@ def difference(a, b):
 
 def main():
     group, old_dir, new_dir = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-    if group == "tensorflow":
+    if group == "dapm":
         importlib.import_module("clauq.models.dapm")
     old, new = (dict(np.load(d / f"{group}.npz")) for d in (old_dir, new_dir))
     was, now = (
@@ -256,8 +258,9 @@ def main():
         print(f"| {name} | {len(keys)} | {len(keys) - len(bad)} |")
         failures += [f"{k}: {d}" for k, d in bad.items()]
 
-    print("\n| Method class | arrays | identical to 0.2.0 |\n|---|---:|---:|")
     checks = method_checks(group, old_dir)
+    if checks:
+        print("\n| Method class | arrays | identical to 0.2.0 |\n|---|---:|---:|")
     for name, run in checks.items():
         arrays = run()
         bad = {
@@ -270,13 +273,9 @@ def main():
     covered = {c for names in was["covers"].values() for c in names}
     missing = [f"`{n}`" for n in was["defined"] if n not in covered]
     print("* 0.2.0 names:", ", ".join(missing) or "none")
-    listed = set(available_methods()) - set(checks)
-    if group == "tensorflow":
-        listed &= set(available_methods("patches"))
-    for name in sorted(listed):
-        print(f"* method `{name}`: no 0.2.0 result to compare with")
-    if not listed:
-        print("* methods: none")
+    if group == "core":
+        listed = sorted(set(available_methods()) - set(checks))
+        print("* methods without a 0.2.0 result:", ", ".join(listed) or "none")
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)

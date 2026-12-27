@@ -13,9 +13,7 @@ def compare(cal, y_cal, test, y_test, alpha=0.1, *, methods=DEFAULT_METHODS, bin
     six split conformal methods of :data:`DEFAULT_METHODS`, each with default settings.
     """
     baseline = classification_report(y_test, test, bins)
-    masks = {
-        m: get_method(m).fit(cal, y_cal).predict_set(test, alpha) for m in methods
-    }
+    masks = {m: get_method(m).fit(cal, y_cal).predict_set(test, alpha) for m in methods}
     return {
         "classification": baseline,
         "methods": {m: set_report(y_test, s, alpha=alpha) for m, s in masks.items()},

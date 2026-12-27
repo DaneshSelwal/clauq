@@ -65,7 +65,8 @@ def test_dapm_trains_saves_loads_and_samples(tmp_path):
     np.testing.assert_array_equal(result.probabilities, model.predict_proba(x[:7]))
     np.testing.assert_array_equal(result.prediction, model.predict(x[:7]))
     np.testing.assert_array_equal(
-        result.uncertainty["flip_rate"], flip_rate(model.sample(x[:7], 3, seed=1))["flip_rate"]
+        result.uncertainty["flip_rate"],
+        flip_rate(model.sample(x[:7], 3, seed=1))["flip_rate"],
     )
     assert result.sets is None
     with pytest.raises(NotImplementedError):
