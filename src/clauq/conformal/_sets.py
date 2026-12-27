@@ -5,6 +5,7 @@ import numpy as np
 from .._validation import indices
 from ._quantile import quantile
 from ._scores import scores
+from .rc3p import rc3p_sets
 
 
 def prediction_sets(cal_scores, y, test_scores, alpha=0.1, groups=None):

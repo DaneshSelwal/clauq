@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
-from .._base import available_methods, check_alpha
+from .._base import available_methods
 from .comparison import DEFAULT_METHODS
 
 
@@ -62,15 +62,21 @@ class RunConfig:
             raise ValueError(
                 f"Unknown method {self.method!r}; choose from {['all', *methods]}"
             )
-        if isinstance(self.alpha, bool) or not isinstance(self.alpha, int | float):
-            raise ValueError("alpha must be a number")
-        check_alpha(self.alpha)
-        if isinstance(self.bins, bool) or not isinstance(self.bins, int):
+        if (
+            isinstance(self.alpha, bool)
+            or not isinstance(self.alpha, int | float)
+            or not 0 < self.alpha < 1
+        ):
+            raise ValueError("alpha must be a number between 0 and 1")
+        if (
+            isinstance(self.bins, bool)
+            or not isinstance(self.bins, int)
+            or self.bins < 1
+        ):
             raise ValueError("bins must be a positive integer")
-        if self.bins < 1:
-            raise ValueError("bins must be a positive integer")
+        # Every wrong setting is a ValueError, so that clauq-run can report it.
         if not isinstance(self.params, Mapping):
-            raise ValueError("params must map argument names to values")
+            raise ValueError("params must map names to values")  # noqa: TRY004
         if self.params and self.method == "all":
             raise ValueError("params need a single method, not 'all'")
         if self.params:
@@ -93,7 +99,7 @@ class RunConfig:
         """Read settings from a JSON object. Keyword arguments replace its values."""
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, dict):
-            raise ValueError("The settings file must hold one JSON object")
+            raise ValueError("Settings must be one JSON object")  # noqa: TRY004
         data.update(overrides)
         unknown = sorted(set(data) - {f.name for f in fields(cls)})
         if unknown:

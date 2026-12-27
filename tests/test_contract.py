@@ -215,7 +215,7 @@ def test_registration_rejects_mistakes(registry):
 
 
 def test_calibrated_methods_check_their_input():
-    x, y, new, _ = example("probabilities")
+    x, y, _, _ = example("probabilities")
     with pytest.raises(ValueError):
         get_method("lac").fit(x * 2, y)
     with pytest.raises(ValueError):

@@ -212,7 +212,7 @@ def split_classifier(work, load):
     out["explicit"] = model.predict_set(xt)
     (work / "classifier.pkl").write_bytes(pickle.dumps(model))
     # A file from the 0.2.0 run of this same job.
-    saved = pickle.loads((load / "classifier.pkl").read_bytes())  # noqa: S301
+    saved = pickle.loads((load / "classifier.pkl").read_bytes())
     out["pickled"] = saved.predict_set(xt)
     return out
 
