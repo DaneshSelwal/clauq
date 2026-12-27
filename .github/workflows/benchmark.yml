@@ -44,7 +44,7 @@ jobs:
         if: steps.window.outputs.active == 'true'
         with:
           path: replay/scene.npz
-          key: gfnet-v1-${{ env.DATASET }}-${{ hashFiles('src/clauq/models.py', 'src/clauq/spatial.py', 'tools/fetch_study.py', 'tools/replay_scene.py') }}
+          key: gfnet-v1-${{ env.DATASET }}-${{ hashFiles('src/clauq/models/backbones.py', 'src/clauq/spatial/*.py', 'tools/fetch_study.py', 'tools/replay_scene.py') }}
       - name: Restore trained GFNet and predict the scene
         if: steps.window.outputs.active == 'true' && steps.scene.outputs.cache-hit != 'true'
         run: |

@@ -8,8 +8,7 @@ from pathlib import Path
 import numpy as np
 from replay_scene import evaluate
 
-from clauq.scene import evaluate_scene
-from clauq.spatial import spatial_split
+from clauq.spatial import evaluate_scene, spatial_split
 
 TABLES = Path(__file__).resolve().parents[1] / "docs/results"
 

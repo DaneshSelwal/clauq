@@ -27,7 +27,7 @@ sets = conformal_sets(p_cal, y_cal, p_test, alpha=0.05, groups=np.arange(p_cal.s
 ## Clustered calibration
 
 With many classes and few examples each, Ding et al. (2023) pool classes with similar score distributions.
-`clauq.benchmark.clustered_sets` splits the calibration data in two halves. On the first it represents
+`clauq.conformal.clustered_sets` splits the calibration data in two halves. On the first it represents
 each class by its mean probability vector and groups classes with k-means; on the second it fits one
 threshold per group. Because the clusters come from separate data, coverage is at least \(1-\alpha\) within
 each cluster, but not for each class.

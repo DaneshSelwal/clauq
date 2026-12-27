@@ -9,8 +9,7 @@ from scipy.io import loadmat
 
 from clauq.conformal import conformal_sets
 from clauq.metrics import set_report
-from clauq.scene import evaluate_scene
-from clauq.spatial import predict_scene, spatial_split
+from clauq.spatial import evaluate_scene, predict_scene, spatial_split
 
 # Kaggle file names (the study's anonymised k00x files), scene size and bands per dataset.
 SCENES = {

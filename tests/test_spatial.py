@@ -1,19 +1,30 @@
+"""Spatial split, smoothing and scene prediction."""
+
 import numpy as np
 import pytest
+from scipy.ndimage import maximum_filter
 
-from clauq.conformal import conformal_sets, rc3p_sets
-from clauq.scene import evaluate_scene
-from clauq.spatial import predict_scene, sacp_scores
+from clauq.spatial import (
+    evaluate_scene,
+    predict_scene,
+    sacp_scores,
+    smooth_probabilities,
+    spatial_scores,
+    spatial_split,
+)
 
 
-def test_rc3p_only_uses_calibration():
-    a = np.tile([[0.8, 0.2], [0.2, 0.8]], (150, 1))
-    y = a.argmax(1)
-    x = np.array([[0.81, 0.19], [0.5, 0.5], [0.1, 0.9]])
-    mask = rc3p_sets(a, y, x)
-    np.testing.assert_array_equal(mask, [[1, 0], [0, 0], [0, 1]])
-    assert rc3p_sets(a[:2], [0, 0], x)[:, 1].all()
-    np.testing.assert_array_equal(mask[:1], conformal_sets(a, y, x[:1], 0.05, "rc3p"))
+def test_scene():
+    m = spatial_split(np.ones((100, 100), int))
+    assert np.max(sum(m.values())) == 1
+    assert not np.any(
+        maximum_filter(m["calibration"] | m["evaluation"], size=9)
+        & (m["train"] | m["validation"])
+    )
+    p = np.array([[[0.8, 0.2], [0.4, 0.6]]])
+    np.testing.assert_allclose(
+        spatial_scores(p, strength=1, method="lac"), 1 - p[:, ::-1]
+    )
 
 
 def test_nearest_edge_randomized_aps():
@@ -45,30 +56,6 @@ def test_custom_patch_batches():
         predict_scene(lambda b: [[0.2, 0.8]], image)
 
 
-@pytest.mark.parametrize(
-    "name,options",
-    [
-        ("AlexNet", {"cfg": {"conv_filters": [4] * 5, "dense_units": [8] * 4}}),
-        ("GFNet", {"num_blocks": 1, "hidden_dim": 8}),
-        (
-            "ViT",
-            {"projection_dim": 8, "transformer_layers": 4, "head_units": (8, 8, 8, 8)},
-        ),
-    ],
-)
-def test_model_restore(tmp_path, name, options):
-    pytest.importorskip("tensorflow")
-    from clauq.models import build_model
-
-    model = build_model(name, (9, 9, 6), 7, **options)
-    path = tmp_path / "model.keras"
-    model.save(path)
-    restored = build_model(name, (9, 9, 6), 7, weights=path, **options)
-    x = np.ones((2, 9, 9, 6), np.float32)
-    np.testing.assert_allclose(restored(x), model(x))
-    np.testing.assert_allclose(restored(x).numpy().sum(1), 1, atol=1e-6)
-
-
 def test_flattened_estimator_matches_callable():
     class PatchClassifier:
         def predict_proba(self, x):
@@ -81,3 +68,26 @@ def test_flattened_estimator_matches_callable():
     direct = predict_scene(lambda b: b[:, 1, 1], image, patch_size=3)
     np.testing.assert_array_equal(flat, direct)
     np.testing.assert_allclose(flat, image)
+
+
+def test_smooth_probabilities_matches_the_study_loop():
+    rng = np.random.default_rng(1)
+    p = rng.dirichlet(np.ones(3), (4, 5))
+    out = smooth_probabilities(p, window=3, strength=0.5)
+    ref = p.copy()
+    for r in range(4):
+        for c in range(5):
+            nb = [
+                p[r + dr, c + dc]
+                for dr in (-1, 0, 1)
+                for dc in (-1, 0, 1)
+                if (dr or dc) and 0 <= r + dr < 4 and 0 <= c + dc < 5
+            ]
+            ref[r, c] = 0.5 * p[r, c] + 0.5 * np.mean(nb, axis=0)
+    ref /= ref.sum(-1, keepdims=True)
+    np.testing.assert_allclose(out, ref)
+    np.testing.assert_allclose(smooth_probabilities(np.stack([p, p]))[1], ref)
+    sharp = np.zeros((64, 64, 8))
+    sharp[..., 0] = 1.0
+    sharp[::3, ::5] = np.eye(8)[3]
+    assert (smooth_probabilities(sharp, window=9) >= 0).all()

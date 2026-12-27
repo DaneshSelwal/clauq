@@ -28,7 +28,7 @@ ensemble's outputs:
 | `delta_p` | \(\overline p - \underline p\) | squared error (0.5) |
 | `au` | AU of the ensemble | squared error (0.5) |
 
-`clauq.ensemble.credit_targets(draws)` computes the targets, and `clauq.training.train_credit` trains the
+`clauq.ensemble.credit_targets(draws)` computes the targets, and `clauq.models.training.train_credit` trains the
 student. `credit_uncertainty(...)` turns the outputs into TU (the entropy of `p_star`), AU (capped at TU) and
 EU = TU − AU. It also gives bounds \([\underline p, \min(1, \underline p + \Delta p)]\) and their
 interval-dominance sets. The learned bounds need not form a valid credal set, so those sets use
@@ -36,7 +36,7 @@ interval-dominance sets. The learned bounds need not form a valid credal set, so
 
 ```python
 from clauq.ensemble import credit_targets, credit_uncertainty
-from clauq.training import member_probabilities, train_credit, train_ensemble, credit_predict
+from clauq.models.training import member_probabilities, train_credit, train_ensemble, credit_predict
 
 members = train_ensemble("GFNet", x_train, y_train, (x_val, y_val), num_classes=8)
 draws = member_probabilities(members, x_train)

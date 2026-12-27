@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0 (2026-12-27)
+
+Fixes and a clearer layout. A new check on GitHub Actions compares every method with 0.2.0 on small seeded data, and
+all results are identical. For ensemble and CREDIT training this holds on one CPU thread. On several threads training
+does not repeat exactly in 0.2.0 or in this version: repeated runs differ by up to about 3e-6 in the probabilities.
+
+* The code is grouped into `conformal`, `ensemble`, `spatial`, `metrics`, `pipeline` and `models`.
+* Every method is now also a class with the same calls: `fit`, `predict`, `predict_proba`, `predict_set` and
+  `predict_result`. `clauq.available_methods()` lists them and `clauq.get_method(name)` builds one.
+* A new method takes one class. See "Adding a method" in the docs.
+* `RunConfig` holds the checked settings of a run, for `run_pipeline` and `clauq-run`. The command also takes
+  `class_conditional`, `clustered` and `multi_cp`, and the options `--param`, `--bins`, `--output` and `--config`.
+* Fixed: `clauq-run` reports wrong settings, such as an alpha outside 0 to 1, as a usage error instead of a traceback.
+* Tests: one file per area, and a test that every method follows the rule. The TensorFlow tests now run on every push.
+
+Moved. The old imports still work but give a `DeprecationWarning`:
+
+* `clauq.benchmark`: `compare` is in `clauq.pipeline`, `clustered_sets` in `clauq.conformal`.
+* `clauq.scene` is in `clauq.spatial`.
+* `clauq.training`, `clauq.multihead` and `clauq.dapm` are in `clauq.models`.
+
+Nothing was removed.
+
 ## 0.2.0 (2026-12-23)
 
 * DAPM (`clauq.dapm`): a variational latent space with domain alignment and label diffusion on a frozen

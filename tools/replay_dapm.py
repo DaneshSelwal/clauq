@@ -13,8 +13,7 @@ import numpy as np
 from replay_scene import SCENES, load_scene
 from sklearn.model_selection import train_test_split
 
-from clauq.benchmark import clustered_sets
-from clauq.conformal import conformal_sets
+from clauq.conformal import clustered_sets, conformal_sets
 from clauq.ensemble import flip_rate
 from clauq.metrics import set_report
 from clauq.spatial import spatial_split
@@ -112,7 +111,7 @@ def stage09(model, x, y, test, n_samples=30, threshold=0.05, seed=42, rows=8):
 
 def train(backbone, x, y, masks, epochs, seed=42):
     """Stage 08 data: labelled train/validation pixels and 20,000 unlabelled pixels."""
-    from clauq.dapm import DAPM
+    from clauq.models.dapm import DAPM
 
     xs = patches(x, np.argwhere(masks["train"]))
     ys = y[masks["train"]] - 1
@@ -159,8 +158,8 @@ def main():
     if args.output.exists():
         parser.error("Choose a fresh output folder")
 
-    from clauq.dapm import DAPM
     from clauq.models import build_model
+    from clauq.models.dapm import DAPM
 
     x, y = load_scene(args.dataset, args.data)
     backbone = build_model(

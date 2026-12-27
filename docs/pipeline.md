@@ -5,17 +5,17 @@ scratch and then runs every analysis, for AlexNet, GFNet and ViT-UNet:
 
 | Stage | What runs | clauq functions |
 |---|---|---|
-| 00 | Train the backbone (100 epochs, study recipe) | `training.train_backbone` |
-| 01 | Split CP: LAC, APS, RAPS, SAPS, class-conditional, clustered | `benchmark.compare` |
-| 02 | Whole-scene APS and SACP maps | `spatial.predict_scene`, `scene.evaluate_scene` |
-| 03 | Five-member ensemble | `training.train_ensemble` |
-| 04 | CREDIT student distilled from the ensemble | `ensemble.credit_targets`, `training.train_credit` |
+| 00 | Train the backbone (100 epochs, study recipe) | `models.training.train_backbone` |
+| 01 | Split CP: LAC, APS, RAPS, SAPS, class-conditional, clustered | `pipeline.compare` |
+| 02 | Whole-scene APS and SACP maps | `spatial.predict_scene`, `spatial.evaluate_scene` |
+| 03 | Five-member ensemble | `models.training.train_ensemble` |
+| 04 | CREDIT student distilled from the ensemble | `ensemble.credit_targets`, `models.training.train_credit` |
 | 05 | CreDE: ensemble entropy decomposition and credal sets | `ensemble.ensemble_report` |
-| 06 | Seven-head model | `multihead.train_multihead` |
+| 06 | Seven-head model | `models.multihead.train_multihead` |
 | 07, 11 | Multi-CP and spatial Multi-CP (windows 3, 5, 7, 9) | `conformal.multi_cp`, `spatial.smooth_probabilities` |
-| 08 | DAPM on the frozen backbone | `dapm.DAPM.fit` |
-| 09 | DAPM label-diffusion sampling and flip rate | `dapm.DAPM.sample`, `ensemble.flip_rate` |
-| 10 | Split, class-conditional, RC3P, clustered and RAPS CP on the DAPM latent | `conformal`, `benchmark.clustered_sets` |
+| 08 | DAPM on the frozen backbone | `models.dapm.DAPM.fit` |
+| 09 | DAPM label-diffusion sampling and flip rate | `models.dapm.DAPM.sample`, `ensemble.flip_rate` |
+| 10 | Split, class-conditional, RC3P, clustered and RAPS CP on the DAPM latent | `conformal`, `conformal.clustered_sets` |
 
 The split is `spatial.spatial_split(labels)`, the same spatial blocks as the study. Every result is written
 to `result.json` as soon as its stage finishes, and a failing stage is recorded without stopping the rest.
@@ -53,7 +53,7 @@ numbers exactly. The study column gives its published value for comparison. The 
 | 10 split CP on the DAPM latent, coverage | 0.944 | 0.972 | 0.949 | 0.926 / 0.970 / 0.977 |
 
 ¹ Known gap. This run trained the ViT student at learning rate 3e-4. The study's Indian Pines notebook
-used 1e-4, which clauq now selects automatically (`training.CREDIT_LEARNING_RATE`). With 1e-4, six
+used 1e-4, which clauq now selects automatically (`models.training.CREDIT_LEARNING_RATE`). With 1e-4, six
 retrained students (two ensembles × three seeds) reached 0.637, 0.640, 0.643, 0.671, 0.696 and 0.740:
 mean 0.671, against 0.729 for the study's saved model, which clauq evaluates exactly. One seed exceeds the
 study, but the mean is about 0.06 lower and we found no other recipe difference. Expect a wide seed-to-seed

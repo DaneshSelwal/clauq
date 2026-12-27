@@ -1,3 +1,5 @@
+"""Scene evaluation and the clauq-scene command."""
+
 import json
 import shutil
 import subprocess
@@ -8,8 +10,7 @@ import numpy as np
 import pytest
 
 from clauq.conformal import prediction_sets
-from clauq.scene import evaluate_scene
-from clauq.spatial import spatial_scores
+from clauq.spatial import evaluate_scene, spatial_scores
 
 
 @pytest.fixture

@@ -1,8 +1,8 @@
-"""Classification reliability and prediction set summaries."""
+"""Prediction set summaries."""
 
 import numpy as np
 
-from .conformal import indices, probabilities
+from .._validation import indices
 
 
 def set_report(y, sets, *, classes=None, alpha=0.1):
@@ -31,23 +31,4 @@ def set_report(y, sets, *, classes=None, alpha=0.1):
             float(hit[y == c].mean()) if (y == c).any() else None
             for c in range(s.shape[1])
         ],
-    }
-
-
-def classification_report(y, p, bins=15):
-    """Top-label calibration error, accuracy, multiclass Brier score and log loss."""
-    p = probabilities(p)
-    y = indices(y, *p.shape)
-    if not isinstance(bins, int) or bins < 1:
-        raise ValueError("bins must be positive")
-    correct = p.argmax(1) == y
-    conf = p.max(1)
-    ids = np.minimum((bins * conf).astype(int), bins - 1)
-    ece = np.abs(np.bincount(ids, weights=correct - conf)).sum() / len(y)
-    true = p[np.arange(len(y)), y]
-    return {
-        "accuracy": float(correct.mean()),
-        "ece": float(ece),
-        "brier": float(np.mean((p * p).sum(1) - 2 * true + 1)),
-        "nll": float(-np.log(np.maximum(true, 1e-15)).mean()),
     }

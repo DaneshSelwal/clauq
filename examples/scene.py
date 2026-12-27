@@ -3,8 +3,7 @@
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from clauq.scene import evaluate_scene
-from clauq.spatial import spatial_split
+from clauq.spatial import evaluate_scene, spatial_split
 
 rng = np.random.default_rng(8)
 row, col = np.indices((120, 120))

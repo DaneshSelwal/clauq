@@ -46,6 +46,18 @@ sets = model.fit(X_train, y_train).predict_set(X_test, alpha=0.1)   # boolean (n
 print(set_report(y_test, sets, classes=model.classes_, alpha=0.1))  # coverage, size, per class
 ```
 
+Every method has the same calls, so they are easy to swap:
+
+```python
+from clauq import available_methods, get_method
+
+result = get_method("raps", penalty=0.05).fit(p_cal, y_cal).predict_result(p_test, alpha=0.1)
+result.prediction, result.sets, result.uncertainty   # labels, boolean sets, per-sample measures
+print(list(available_methods()))
+```
+
+[Adding a method](https://daneshselwal.github.io/clauq/guide/new-method/) takes one class.
+
 From saved probabilities: `clauq-run predictions.npz --method all`. For a classified scene:
 `clauq-scene scene.npz results --method sacp`. See the
 [quick start](https://daneshselwal.github.io/clauq/guide/quickstart/) and
@@ -65,11 +77,18 @@ checkpoints on nine scenes; Pavia Centre has no checkpoints and was not checked.
 ## Repository layout
 
 ```text
-src/clauq/     conformal, metrics, benchmark, ensemble, spatial, scene, models (optional TensorFlow)
-tests/         unit tests, Monte-Carlo coverage tests (test_statistical.py), study replay checks
+src/clauq/
+  _base.py     the rule every method follows, and the method registry
+  conformal/   scores, thresholds, prediction sets, Multi-CP, RC3P, scikit-learn wrapper
+  ensemble/    entropy decomposition, credal sets, flip rate, CREDIT
+  spatial/     spatial split, smoothing, SACP, scene evaluation (clauq-scene)
+  metrics/     set and probability metrics
+  pipeline/    run settings, runs and method comparison (clauq-run)
+  models/      study models, training, multi-head and DAPM (optional TensorFlow)
+tests/         one file per area, the method rule (test_contract.py), Monte-Carlo coverage (test_statistical.py)
 examples/      quick start, simulated scene, Colab CPU and GPU notebooks
 docs/          website source (MkDocs)
-tools/         study replay, benchmark and Kaggle check scripts
+tools/         study replay, benchmark, Kaggle checks and the comparison with 0.2.0 (parity/)
 ```
 
 ## Citation

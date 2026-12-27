@@ -24,8 +24,7 @@ directory for each run.
 ## From image to probabilities
 
 ```python
-from clauq.spatial import predict_scene, spatial_split
-from clauq.scene import evaluate_scene
+from clauq.spatial import evaluate_scene, predict_scene, spatial_split
 
 masks = spatial_split(labels, block=10, patch=9, random_state=42)
 p = predict_scene(model, normalized_image, patch_size=9)   # model: Keras, callable or predict_proba
