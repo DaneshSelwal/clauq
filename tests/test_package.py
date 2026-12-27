@@ -51,9 +51,10 @@ def test_moved_tensorflow_modules_still_import_and_warn(module):
         assert getattr(old, name) is getattr(new, name)
 
 
-def test_import_is_quiet_and_does_not_load_tensorflow():
+def test_import_is_light_and_does_not_load_tensorflow():
     code = (
-        "import sys, clauq; clauq.available_methods(); "
+        "import sys, clauq; assert 'sklearn' not in sys.modules; "
+        "clauq.available_methods(); clauq.pipeline.compare; "
         "assert 'tensorflow' not in sys.modules"
     )
     subprocess.run(

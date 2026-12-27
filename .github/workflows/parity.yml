@@ -34,22 +34,6 @@ jobs:
           python -m pip install ".${{ matrix.extra }}"
           python -m pip install --no-deps --target "$RUNNER_TEMP/clauq-0.2.0" clauq==0.2.0
           python -m pip list | grep -Ei "^(numpy|scipy|scikit-learn|tensorflow|keras) "
-      # Control: does 0.2.0 repeat its own training exactly when TensorFlow uses several threads?
-      # This only informs; the comparison below runs on one thread and must be identical.
-      - name: Control, 0.2.0 against itself on several threads
-        if: matrix.group == 'training'
-        shell: bash
-        run: |
-          export PYTHONPATH="$RUNNER_TEMP/clauq-0.2.0"
-          python tools/parity/cases.py training "$RUNNER_TEMP/control1" 0.2.0
-          python tools/parity/cases.py training "$RUNNER_TEMP/control2" 0.2.0
-          unset PYTHONPATH
-          { echo "# Control on several threads (for information)"; python tools/parity/compare.py training "$RUNNER_TEMP/control1" "$RUNNER_TEMP/control2" || true; } | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Use one thread
-        run: |
-          echo "TF_NUM_INTRAOP_THREADS=1" >> "$GITHUB_ENV"
-          echo "TF_NUM_INTEROP_THREADS=1" >> "$GITHUB_ENV"
-          echo "OMP_NUM_THREADS=1" >> "$GITHUB_ENV"
       - name: Results with 0.2.0
         run: |
           PYTHONPATH="$RUNNER_TEMP/clauq-0.2.0" python tools/parity/cases.py ${{ matrix.group }} "$RUNNER_TEMP/old" 0.2.0
