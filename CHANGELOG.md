@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (not released yet)
+## 0.3.0 (2026-12-27)
 
 Fixes and a clearer layout. A new check on GitHub Actions compares every method with 0.2.0 on small seeded data, and
 all results are identical. For ensemble and CREDIT training this holds on one CPU thread. On several threads training
