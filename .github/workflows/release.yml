@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - name: Build and check
         run: |
-          python -m pip install build twine
+          python -m pip install "build>=1.2,<1.7" "twine>=6.1,<7.1"
           python -m build
           twine check --strict dist/*
       - name: Tag matches the package version
@@ -32,7 +32,7 @@ jobs:
           test "v$version" = "$GITHUB_REF_NAME"
       - name: Test the installed wheel outside the source tree
         run: |
-          python -m pip install dist/*.whl pytest
+          python -m pip install dist/*.whl "pytest>=8.2,<9.3"
           cd "$RUNNER_TEMP"
           python -c "import clauq; print(clauq.__version__)"
           clauq-run --version
