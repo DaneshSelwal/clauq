@@ -17,12 +17,15 @@ python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
 
 | Extra | Installs | Needed for |
 |---|---|---|
-| `models` | TensorFlow ≥ 2.16 | `clauq.models`: the study's AlexNet, GFNet and ViT-UNet, their training, multi-head models and DAPM |
+| `models` | TensorFlow 2.16 to 2.22 | `clauq.models`: the study's AlexNet, GFNet and ViT-UNet, their training, multi-head models and DAPM |
 | `dev` | pytest, ruff, MkDocs, build, twine | tests, lint and this website |
 
 ```sh
 python -m pip install "clauq[models]"
 ```
+
+Each dependency also has an upper version limit: the newest release series that passed the tests. pip therefore does
+not install a newer, untested version. The limits are raised after the tests pass with it.
 
 `clauq.models` is the only part that imports TensorFlow, and only when you import it.
 

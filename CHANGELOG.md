@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Every dependency has an upper version limit, so pip does not install a release that was not tested. NumPy stays
+  below 2.6: TensorFlow 2.22 does not load with NumPy 2.6.0.
+* Dr. Mahesh Pal is listed as co-author.
+
 ## 0.3.0 (2026-12-27)
 
 Fixes and a clearer layout. A new check on GitHub Actions compares every method with 0.2.0 on small seeded data, and
