@@ -4,6 +4,7 @@
   <meta name="keywords" content="{{ config.extra.keywords }}">
   <meta name="citation_title" content="clauq: classification uncertainty quantification">
   <meta name="citation_author" content="Selwal, Danesh">
+  <meta name="citation_author" content="Pal, Mahesh">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% if page and page.title and not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}">
   <meta property="og:description" content="{{ page.meta.description if page and page.meta and page.meta.description else config.site_description }}">
@@ -21,7 +22,10 @@
     "runtimePlatform": "Python 3.10-3.13",
     "license": "https://www.apache.org/licenses/LICENSE-2.0",
     "keywords": "{{ config.extra.keywords }}",
-    "author": [{"@type": "Person", "name": "Danesh Selwal"}]
+    "author": [
+      {"@type": "Person", "name": "Danesh Selwal"},
+      {"@type": "Person", "name": "Mahesh Pal"}
+    ]
   }
   </script>
 {% endblock %}

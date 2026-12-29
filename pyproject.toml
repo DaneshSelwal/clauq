@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "clauq"
 dynamic = ["version"]
-authors = [{name = "Danesh Selwal"}]
+authors = [{name = "Danesh Selwal"}, {name = "Mahesh Pal"}]
 description = "Prediction sets and uncertainty estimates for probabilistic classifiers"
 readme = "README.md"
 requires-python = ">=3.10"

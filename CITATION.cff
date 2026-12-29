@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Selwal
     given-names: Danesh
+  - family-names: Pal
+    given-names: Mahesh
 repository-code: https://github.com/DaneshSelwal/clauq
 license: Apache-2.0
 version: "0.3.0"

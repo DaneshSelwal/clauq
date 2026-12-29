@@ -4,12 +4,12 @@ site_description: >-
   (LAC, APS, RAPS, SAPS, class-conditional, clustered, RC3P, Multi-CP), spatial uncertainty maps for
   remote sensing scenes (SACP), ensemble uncertainty and calibration metrics, with Monte-Carlo tests of
   each stated guarantee.
-site_author: Danesh Selwal
+site_author: Danesh Selwal, Mahesh Pal
 site_url: https://daneshselwal.github.io/clauq/
 repo_url: https://github.com/DaneshSelwal/clauq
 repo_name: DaneshSelwal/clauq
 edit_uri: edit/main/docs/
-copyright: Copyright &copy; 2026 Danesh Selwal. Apache License 2.0
+copyright: Copyright &copy; 2026 Danesh Selwal and Mahesh Pal. Apache License 2.0
 
 theme:
   name: material

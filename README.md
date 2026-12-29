@@ -98,8 +98,9 @@ See [`CITATION.cff`](CITATION.cff), and cite the papers of the methods you use
 
 ## Authors
 
-* **Danesh Selwal**: author and maintainer.
-* **Claude (Anthropic)**, AI assistant (Claude Opus models in Claude Code): contributed under the author's direction.
+* **Danesh Selwal**: principal author and maintainer.
+* **Dr. Mahesh Pal**: co-author and supervisor.
+* **Claude (Anthropic)**, AI assistant (Claude Opus models in Claude Code): contributed under the principal author's direction.
   Details: [Authors](https://daneshselwal.github.io/clauq/authors/).
 
 ## Contributing
