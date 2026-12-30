@@ -57,7 +57,7 @@ def test_settings_file_to_excel(scene, tmp_path, capsys):
         },
     }
     path = tmp_path / "run.yaml"
-    path.write_text(yaml.safe_dump(settings))
+    path.write_text(yaml.safe_dump(settings, sort_keys=False))
     main([str(path)])
     assert "SACP 3" in capsys.readouterr().out
     out = tmp_path / "out"
@@ -150,8 +150,8 @@ def test_run_continues_and_never_mixes(scene, tmp_path, monkeypatch):
     # A file that was changed later is noticed.
     with open(tmp_path / "out/steps/Forest/baseline/arrays.npz", "ab") as file:
         file.write(b"x")
-    result = run_pipeline(PipelineConfig(**settings, alpha=0.3))
-    assert "was changed" in result.metrics.status[0]
+    with pytest.raises(StepMismatch, match="was changed"):
+        run_pipeline(PipelineConfig(**settings, alpha=0.3))
 
 
 def test_parts_then_the_whole_run(scene, tmp_path):
@@ -303,7 +303,10 @@ def test_scaling_uses_training_samples_only():
         ({"models": ["magic"]}, "Unknown models"),
         ({"methods": ["magic"]}, "Unknown method"),
         ({"methods": ["multi_cp"]}, "Add one of .'multihead'. to models"),
-        ({"methods": {"A": {"method": "lac", "size": 1}}}, "unexpected keyword"),
+        (
+            {"methods": {"A": {"method": "lac", "size": 1}}},
+            "no arguments|unexpected keyword",
+        ),
         ({"methods": {"A": {"size": 1}}}, "give its method"),
         ({"methods": []}, "at least one method"),
         ({"alpha": 1}, "alpha"),
