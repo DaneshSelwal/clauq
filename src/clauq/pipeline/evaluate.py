@@ -64,6 +64,10 @@ def evaluate(trainer) -> dict:
     last = [c for c in ("status", "seconds", "traceback") if c in out["metrics"]]
     first = [c for c in out["metrics"] if c not in last]
     out["metrics"] = out["metrics"][first + last]
+    # Whole numbers stay whole numbers next to the empty cells of other methods.
+    for column in first:
+        if column.removeprefix("scene_") in ("one", "several", "none"):
+            out["metrics"][column] = out["metrics"][column].astype("Int64")
     return out
 
 

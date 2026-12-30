@@ -87,6 +87,10 @@ def test_settings_file_to_excel(scene, tmp_path, capsys):
     head, *rows = book["metrics"].iter_rows(values_only=True)
     assert "traceback" not in head and len(rows) == 6
     assert rows[0][head.index("coverage")] == first.coverage
+    assert isinstance(rows[0][head.index("scene_one")], int)
+    assert rows[5][head.index("scene_one")] is None  # flip_rate gives no sets
+    text = pd.read_csv(out / "metrics.csv", dtype=str)
+    assert text.scene_one[0].isdigit()
     head, *rows = book["class_coverage"].iter_rows(values_only=True)
     assert head == ("network", "model", "method", "1 Water", "2 Forest", "3")
     np.testing.assert_allclose(rows[0][3:], report["class_coverage"])
