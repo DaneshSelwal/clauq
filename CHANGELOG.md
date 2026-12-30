@@ -5,6 +5,12 @@
 * Every dependency has an upper version limit, so pip does not install a release that was not tested. NumPy stays
   below 2.6: TensorFlow 2.22 does not load with NumPy 2.6.0.
 * Dr. Mahesh Pal is listed as co-author.
+* New: `clauq.pipeline.split_labels` makes one stratified train, validation, calibration and test split.
+  `LabelSplit.save` and `load_split` keep it in one file with a checksum, so every model and method can use the same
+  samples. Loading fails if the file was changed or belongs to other labels.
+* `clauq.pipeline.compare` returns a dict that also has `table()`: one row per method with accuracy, coverage, lowest
+  class coverage, mean set size and the number of samples with one class, several or none. The new option `scene`
+  also counts the pixels of a whole scene. The report itself is unchanged.
 
 ## 0.3.0 (2026-12-27)
 

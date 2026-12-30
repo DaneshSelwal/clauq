@@ -7,7 +7,7 @@
 | [`clauq.ensemble`](ensemble.md) | entropy decomposition, bounds, credal sets, flip rate, CREDIT |
 | [`clauq.spatial`](spatial.md) | spatial split, smoothed and SACP scores, scene prediction and evaluation |
 | [`clauq.metrics`](metrics.md) | set and probability metrics |
-| [`clauq.pipeline`](pipeline.md) | run settings, runs on saved probabilities, six-method comparison |
+| [`clauq.pipeline`](pipeline.md) | run settings, runs on saved probabilities, one saved split, method comparison |
 | [`clauq.models`](models.md) | study models, training, multi-head models and DAPM (optional TensorFlow) |
 
 ## Methods by name

@@ -11,4 +11,18 @@ report = run_pipeline(RunConfig("predictions.npz", method="raps", alpha=0.05, pa
 
 ::: clauq.pipeline.RunConfig
 ::: clauq.pipeline.run_pipeline
+
+## Comparing methods
+
 ::: clauq.pipeline.compare
+::: clauq.pipeline.Comparison
+    options:
+      members: [table]
+
+## One saved split
+
+See [One split for every model](../guide/splits.md).
+
+::: clauq.pipeline.split_labels
+::: clauq.pipeline.load_split
+::: clauq.pipeline.LabelSplit

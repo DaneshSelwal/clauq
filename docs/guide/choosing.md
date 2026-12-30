@@ -48,5 +48,5 @@ observed coverage is about \(\sqrt{\alpha(1-\alpha)/n_\text{test}}\), for exampl
    target on your data is not valid there, however small its sets.
 2. Among valid methods, prefer smaller `mean_size` and fewer `empty_rate` sets. An empty set means
    "no label is plausible"; decide whether your application treats that as abstention or error.
-3. Compare on the same calibration and test split. `clauq.pipeline.compare` and `clauq-run --method all`
+3. Compare on the same calibration and test split ([how to save one](splits.md)). `clauq.pipeline.compare` and `clauq-run --method all`
    do this for six methods; `tools/benchmark_digits.py` repeats it over several splits.
