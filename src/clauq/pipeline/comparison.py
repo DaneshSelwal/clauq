@@ -24,19 +24,25 @@ class Comparison(dict):
         """
         rows = []
         for name, report in self["methods"].items():
-            by_class = [np.inf if c is None else c for c in report["class_coverage"]]
             rows.append(
                 {
                     "method": name,
                     "accuracy": self["classification"]["accuracy"],
-                    "coverage": report["coverage"],
-                    "lowest_class_coverage": min(by_class),
-                    "lowest_class": int(np.argmin(by_class)),
-                    "mean_set_size": report["mean_size"],
+                    **_summary(report),
                     **self._counts[name],
                 }
             )
         return rows
+
+
+def _summary(report):
+    by_class = [np.inf if c is None else c for c in report["class_coverage"]]
+    return {
+        "coverage": report["coverage"],
+        "lowest_class_coverage": min(by_class),
+        "lowest_class": int(np.argmin(by_class)),
+        "mean_set_size": report["mean_size"],
+    }
 
 
 def _count(sets, prefix=""):

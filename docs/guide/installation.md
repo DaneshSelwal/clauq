@@ -17,11 +17,13 @@ python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
 
 | Extra | Installs | Needed for |
 |---|---|---|
+| `all` | `models` and `report` | [from data to Excel](end-to-end.md) with everything |
+| `report` | pandas, openpyxl, matplotlib, PyYAML | settings files, tables, the Excel file and maps; enough for scikit-learn classifiers and saved probabilities |
 | `models` | TensorFlow 2.16 to 2.22 | `clauq.models`: the study's AlexNet, GFNet and ViT-UNet, their training, multi-head models and DAPM |
 | `dev` | pytest, ruff, MkDocs, build, twine | tests, lint and this website |
 
 ```sh
-python -m pip install "clauq[models]"
+python -m pip install "clauq[all]"
 ```
 
 Each dependency also has an upper version limit: the newest release series that passed the tests. pip therefore does

@@ -96,6 +96,7 @@ nav:
   - Getting started:
       - Installation: guide/installation.md
       - Quick start: guide/quickstart.md
+      - From data to Excel: guide/end-to-end.md
       - Choosing a method: guide/choosing.md
       - One split for every model: guide/splits.md
       - Command-line tools: guide/cli.md
@@ -115,7 +116,7 @@ nav:
       - Metrics: methods/metrics.md
   - Use cases:
       - Replaying the study: study.md
-      - End-to-end pipeline: pipeline.md
+      - The study's stages on one scene: pipeline.md
       - Measuring variation across splits: benchmark.md
   - API reference:
       - api/index.md
@@ -125,6 +126,7 @@ nav:
       - clauq.spatial: api/spatial.md
       - clauq.metrics: api/metrics.md
       - clauq.pipeline: api/pipeline.md
+      - clauq.reporting: api/reporting.md
       - clauq.models: api/models.md
   - Bibliography: bibliography.md
   - Authors: authors.md

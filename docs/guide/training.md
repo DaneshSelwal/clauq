@@ -18,6 +18,8 @@ model = train_backbone("GFNet", x_train, y_train, (x_val, y_val), num_classes=8)
 members = train_ensemble("GFNet", x_train, y_train, (x_val, y_val), num_classes=8)
 ```
 
+To train them on your own scene and get all results in one Excel file, see [From data to Excel](end-to-end.md).
+
 The study's split is `clauq.spatial.spatial_split(labels)`, whose train and validation masks give the
 training data.
 

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* New: `clauq-run settings.yaml` goes from the data files to an Excel file in one command: it loads the data, splits
+  once, scales, trains the networks, runs all methods on the same split and writes tables, maps and the workbook.
+  `PipelineConfig` and `run_pipeline` do the same from Python. A run can continue, be trained in parts, and start from
+  the saved probabilities of any network. It works for images (patches) and for tables with scikit-learn classifiers.
+  See "From data to Excel" in the docs.
+* New extras: `clauq[report]` (pandas, openpyxl, matplotlib, PyYAML) and `clauq[all]` (also TensorFlow). The core still
+  needs only NumPy, SciPy and scikit-learn. `clauq-run file.npz` works as before.
 * Every dependency has an upper version limit, so pip does not install a release that was not tested. NumPy stays
   below 2.6: TensorFlow 2.22 does not load with NumPy 2.6.0.
 * Dr. Mahesh Pal is listed as co-author.
