@@ -97,6 +97,7 @@ nav:
       - Installation: guide/installation.md
       - Quick start: guide/quickstart.md
       - Choosing a method: guide/choosing.md
+      - One split for every model: guide/splits.md
       - Command-line tools: guide/cli.md
       - Spatial scenes: guide/scenes.md
       - Training the study models: guide/training.md
