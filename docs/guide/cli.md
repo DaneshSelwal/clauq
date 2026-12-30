@@ -1,14 +1,23 @@
 # Command-line tools
 
-Installing clauq adds two commands. Both print JSON and accept `--version`.
+Installing clauq adds two commands. Both accept `--version`.
 
-## `clauq-run`: saved probabilities
+## `clauq-run settings.yaml`: from data to Excel
+
+```sh
+clauq-run settings.yaml                # everything
+clauq-run settings.yaml --part ViT     # train only this network and stop; repeat for more
+```
+
+The settings file (YAML or JSON) and the output are described in [From data to Excel](end-to-end.md).
+
+## `clauq-run predictions.npz`: saved probabilities
 
 ```sh
 clauq-run predictions.npz --method all --alpha 0.05
 ```
 
-The NPZ must contain:
+This prints a JSON report. The NPZ must contain:
 
 | Array | Shape | Content |
 |---|---|---|

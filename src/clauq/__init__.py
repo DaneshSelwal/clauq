@@ -2,8 +2,8 @@
 
 Subpackages: ``conformal`` (scores, thresholds and prediction sets), ``ensemble``
 (uncertainty from several predictions), ``spatial`` (scene maps), ``metrics``,
-``pipeline`` (settings, runs and comparison) and ``models`` (optional TensorFlow
-models and training, imported only on request).
+``pipeline`` (settings, runs and comparison), ``reporting`` (Excel file and maps) and
+``models`` (optional TensorFlow models and training, imported only on request).
 
 Every uncertainty method follows :class:`UncertaintyMethod`.
 """

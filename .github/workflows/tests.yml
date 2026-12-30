@@ -47,5 +47,5 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install ".[models]" "pytest>=8.2,<9.3"
+      - run: python -m pip install ".[all]" "pytest>=8.2,<9.3"
       - run: python -m pytest -q -rs

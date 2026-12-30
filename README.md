@@ -29,7 +29,7 @@ guarantee is checked by Monte-Carlo tests.
 
 ```bash
 pip install clauq            # core
-pip install "clauq[models]"  # + TensorFlow study models
+pip install "clauq[all]"     # + TensorFlow study models, Excel and maps
 ```
 
 The core needs only NumPy, SciPy and scikit-learn ([installation](https://daneshselwal.github.io/clauq/guide/installation/)).
@@ -63,6 +63,28 @@ From saved probabilities: `clauq-run predictions.npz --method all`. For a classi
 [quick start](https://daneshselwal.github.io/clauq/guide/quickstart/) and
 [choosing a method](https://daneshselwal.github.io/clauq/guide/choosing/).
 
+## From data to Excel
+
+One settings file and one command: load, split once, scale, train, run every method, write tables, maps and Excel.
+
+```yaml
+# settings.yaml
+data: scene.mat
+labels: labels.mat          # 0 = unlabelled
+scaling: percentile         # limits from the training pixels only
+networks: [AlexNet, GFNet, ViT]
+methods: {SplitCP: lac, CCP: class_conditional, RC3P: rc3p}
+alpha: 0.05
+output_dir: results
+```
+
+```bash
+clauq-run settings.yaml     # writes results/results.xlsx
+```
+
+It continues after a stop, trains in parts, and also takes tables with scikit-learn classifiers or the saved
+probabilities of your own network ([guide](https://daneshselwal.github.io/clauq/guide/end-to-end/)).
+
 ## Remote sensing study
 
 clauq restores the AlexNet, GFNet and ViT-UNet checkpoints of the
@@ -83,7 +105,8 @@ src/clauq/
   ensemble/    entropy decomposition, credal sets, flip rate, CREDIT
   spatial/     spatial split, smoothing, SACP, scene evaluation (clauq-scene)
   metrics/     set and probability metrics
-  pipeline/    run settings, runs and method comparison (clauq-run)
+  pipeline/    settings, full runs from data to Excel, method comparison (clauq-run)
+  reporting/   Excel file and maps (optional report extra)
   models/      study models, training, multi-head and DAPM (optional TensorFlow)
 tests/         one file per area, the method rule (test_contract.py), Monte-Carlo coverage (test_statistical.py)
 examples/      quick start, simulated scene, Colab CPU and GPU notebooks
