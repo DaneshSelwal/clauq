@@ -322,7 +322,10 @@ def train_credit(
 
     def data(a, t, shuffle):
         ds = tf.data.Dataset.from_tensor_slices(
-            (np.asarray(a, np.float32), {k: np.asarray(t[k], np.float32) for k in losses})
+            (
+                np.asarray(a, np.float32),
+                {k: np.asarray(t[k], np.float32) for k in losses},
+            )
         )
         if shuffle:
             ds = ds.shuffle(1024, seed=seed)

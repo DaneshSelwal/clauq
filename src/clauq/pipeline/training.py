@@ -51,7 +51,8 @@ class Trainer:
         c, more = self.config, {"step": step}
         if step == "credit":
             more["learning_rate"] = c.credit_learning_rate
-            if c.credit_bounds != "separate":  # steps from before this setting stay valid
+            # Only noted if new: steps from before this setting stay valid.
+            if c.credit_bounds != "separate":
                 more["bounds"] = c.credit_bounds
             more["ensemble"] = self.members(name)[1]
         elif step == "multihead":
