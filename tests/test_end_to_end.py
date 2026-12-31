@@ -199,6 +199,20 @@ def test_failures_are_shown_and_the_rest_finishes(scene):
     assert list(result.accuracy.network) == ["Forest"]
 
 
+def test_broken_network_is_not_saved_as_finished(scene, tmp_path, monkeypatch):
+    from clauq.pipeline.training import Trainer
+
+    def broken(self, name, step, folder):
+        return {"probabilities": np.full((720, 3), np.nan)}
+
+    config = PipelineConfig(**scene, networks=FOREST, methods=["lac"])
+    with monkeypatch.context() as patch:
+        patch.setattr(Trainer, "_sklearn", broken)
+        assert "that are not finite" in run_pipeline(config).metrics.status[0]
+    assert not list((tmp_path / "out").rglob("done.json"))
+    assert run_pipeline(config).metrics.status[0] == "ok"
+
+
 def test_saved_probabilities_of_another_network(scene, tmp_path):
     rng = np.random.default_rng(3)
     p = rng.dirichlet(np.ones(3), (30, 24)).astype("float32")

@@ -45,6 +45,8 @@ DEFAULTS = {
     "beta_start": 1e-4,
     "beta_end": 2e-2,
 }
+# Upper limit of the encoder's log-variance. The study had none.
+MAX_LOGVAR = 10.0
 
 # Study loss weights and optimiser settings (stage 08).
 WEIGHTS = {"src_recon": 1.0, "tgt_recon": 1.0, "kl": 0.01, "ce": 1.0, "domain": 0.2}
@@ -82,12 +84,16 @@ class GradientReversal(layers.Layer):
         return {**super().get_config(), "lambda_": self.lambda_}
 
 
-def build_encoder(feature_dim, latent_dim=64, hidden_dim=256):
+def build_encoder(feature_dim, latent_dim=64, hidden_dim=256, max_logvar=None):
     inp = keras.Input(shape=(feature_dim,), name="enc_feature_in")
     h = layers.Dense(hidden_dim, activation="relu", name="enc_h1")(inp)
     h = layers.Dense(hidden_dim, activation="relu", name="enc_h2")(h)
     z_mu = layers.Dense(latent_dim, name="z_mu")(h)
     z_logvar = layers.Dense(latent_dim, name="z_logvar")(h)
+    if max_logvar is not None:
+        # Large features give an untrained encoder a log-variance whose exponential
+        # overflows, and the training never recovers.
+        z_logvar = keras.ops.minimum(z_logvar, float(max_logvar))
     z = Sampling(name="z_sample")([z_mu, z_logvar])
     return keras.Model(inp, [z_mu, z_logvar, z], name="dapm_full_encoder")
 
@@ -158,6 +164,16 @@ def _bce(y_true, y_prob):
     return tf.reduce_mean(keras.losses.binary_crossentropy(y_true, y_prob))
 
 
+def _finite_mean(losses, stage, epoch):
+    mean = float(np.mean(losses))
+    if not np.isfinite(mean):
+        raise FloatingPointError(
+            f"DAPM stage {stage}: the loss is not finite in epoch {epoch + 1}. "
+            "Use a lower learning_rate or max_logvar"
+        )
+    return mean
+
+
 class DAPM(UncertaintyMethod):
     """DAPM head on a frozen Keras backbone whose last layer is the softmax.
 
@@ -169,21 +185,23 @@ class DAPM(UncertaintyMethod):
     input = "patches"
     gives_sets = False
 
-    def __init__(self, backbone, num_classes, **config):
+    def __init__(self, backbone, num_classes, *, max_logvar=MAX_LOGVAR, **config):
         unknown = set(config) - set(DEFAULTS)
         if unknown:
             raise ValueError(f"Unknown DAPM settings: {sorted(unknown)}")
         if not isinstance(num_classes, int) or num_classes < 2:
             raise ValueError("num_classes must be an integer of at least 2")
         self.backbone = backbone
-        self.config = {**DEFAULTS, **config}
+        self.config = {**DEFAULTS, **config, "max_logvar": max_logvar}
         self.num_classes = num_classes
         self.classes_ = np.arange(num_classes)
         self.features = feature_extractor(backbone)
         self.feature_dim = int(self.features.output.shape[-1])
         c = self.config
         latent = c["latent_dim"]
-        self.encoder = build_encoder(self.feature_dim, latent, c["decoder_hidden_dim"])
+        self.encoder = build_encoder(
+            self.feature_dim, latent, c["decoder_hidden_dim"], max_logvar
+        )
         self.source_decoder = build_decoder(
             latent,
             self.feature_dim,
@@ -339,7 +357,8 @@ class DAPM(UncertaintyMethod):
 
         x, y are labelled source patches with zero-based labels. x_target holds
         unlabelled patches of the same scene. The backbone stays frozen, so its
-        features are computed once, as in the study.
+        features are computed once, as in the study. Raises FloatingPointError if the
+        loss is no longer a finite number.
         """
         y = np.asarray(y)
         if (
@@ -411,7 +430,7 @@ class DAPM(UncertaintyMethod):
             losses = [
                 float(step1(f_src[b], y[b], target_batch())[0]) for b in batches()
             ]
-            row = {"epoch": epoch + 1, "loss": float(np.mean(losses))}
+            row = {"epoch": epoch + 1, "loss": _finite_mean(losses, 1, epoch)}
             if f_val is not None:
                 p = self._head(tf.constant(f_val[0]))[2].numpy()
                 row["val_accuracy"] = float(np.mean(p.argmax(1) == f_val[1]))
@@ -462,7 +481,7 @@ class DAPM(UncertaintyMethod):
                 )
                 for b in batches()
             ]
-            row = {"epoch": epoch + 1, "diff_loss": float(np.mean(losses))}
+            row = {"epoch": epoch + 1, "diff_loss": _finite_mean(losses, 2, epoch)}
             if f_val is not None:
                 fv, yv = f_val
                 row["val_diff_loss"] = float(
@@ -532,7 +551,9 @@ class DAPM(UncertaintyMethod):
         if not isinstance(config, dict):
             config = json.loads(Path(config).read_text())
         settings = {k: config[k] for k in DEFAULTS if k in config}
-        model = cls(backbone, int(config["num_classes"]), **settings)
+        # Models saved before there was a limit were trained without one.
+        limit = config.get("max_logvar")
+        model = cls(backbone, int(config["num_classes"]), max_logvar=limit, **settings)
         if model.feature_dim != int(config["feature_dim"]):
             raise ValueError("Backbone features do not match the saved DAPM")
         model._warm()

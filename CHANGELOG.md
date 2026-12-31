@@ -7,6 +7,10 @@
   `PipelineConfig` and `run_pipeline` do the same from Python. A run can continue, be trained in parts, and start from
   the saved probabilities of any network. It works for images (patches) and for tables with scikit-learn classifiers.
   See "From data to Excel" in the docs.
+* Fixed: DAPM training could overflow on a backbone with large activations and then give the same answer for every
+  pixel. The encoder's log-variance is now limited to `max_logvar=10`. Saved models are loaded as they were trained.
+  `DAPM.fit` raises an error if the loss is not finite, and a run no longer saves a training step with values that are
+  not finite.
 * New extras: `clauq[report]` (pandas, openpyxl, matplotlib, PyYAML) and `clauq[all]` (also TensorFlow). The core still
   needs only NumPy, SciPy and scikit-learn. `clauq-run file.npz` works as before.
 * Every dependency has an upper version limit, so pip does not install a release that was not tested. NumPy stays

@@ -78,7 +78,7 @@ class Trainer:
         return self.store.step(
             f"{slug(name)}/{step}",
             self._settings(name, step),
-            lambda folder: make(name, step, folder),
+            lambda folder: _finite(job, make(name, step, folder)),
         )
 
     def missing(self):
@@ -300,6 +300,14 @@ class Trainer:
         joblib.dump(model, folder / "model.joblib")
         p = self.samples.map(lambda x: model.predict_proba(x.reshape(len(x), -1)))
         return {"probabilities": _normalised(p)}
+
+
+def _finite(job, arrays):
+    """Stop before a network whose training broke down is saved as finished."""
+    for key, a in arrays.items():
+        if not np.isfinite(a).all():
+            raise FloatingPointError(f"{job}: {key} has values that are not finite")
+    return arrays
 
 
 def _normalised(p):
