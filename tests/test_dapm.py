@@ -28,6 +28,7 @@ def test_large_features_do_not_overflow(tmp_path):
         DAPM(backbone, 3, max_logvar=None).fit(x, y, x, **fit)
 
     model = DAPM(backbone, 3).fit(x, y, x, **fit)
+    assert "max_logvar" in model.get_params(deep=False) and repr(model)
     for rows in model.history_.values():
         assert np.isfinite([list(row.values()) for row in rows]).all()
     logvar = model.encoder(1e3 * rng.random((8, 16), dtype="float32"))[1].numpy()

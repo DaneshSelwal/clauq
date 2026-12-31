@@ -192,6 +192,7 @@ class DAPM(UncertaintyMethod):
         if not isinstance(num_classes, int) or num_classes < 2:
             raise ValueError("num_classes must be an integer of at least 2")
         self.backbone = backbone
+        self.max_logvar = max_logvar
         self.config = {**DEFAULTS, **config, "max_logvar": max_logvar}
         self.num_classes = num_classes
         self.classes_ = np.arange(num_classes)
