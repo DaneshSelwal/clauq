@@ -331,6 +331,7 @@ def test_scaling_uses_training_samples_only():
         ({"epochs": 0}, "epochs"),
         ({"patch_size": 4}, "odd"),
         ({"scaling": "log"}, "scaling"),
+        ({"credit_bounds": "log"}, "credit_bounds"),
         ({"percentiles": [98, 2]}, "percentiles"),
         ({"parts": ["ViT"]}, "No training step 'ViT'"),
         ({"probabilities": {"A": {"credit": "a.npz"}}}, "unknown"),
@@ -433,6 +434,16 @@ def test_study_networks_from_data_to_excel(tmp_path):
     before = {p: p.stat().st_mtime_ns for p in steps.rglob("done.json")}
     run_pipeline(PipelineConfig(**settings))
     assert before == {p: p.stat().st_mtime_ns for p in steps.rglob("done.json")}
+
+    # Bounds as in the study have the same settings as steps from before the choice.
+    path = steps / "credit/done.json"
+    assert json.loads(path.read_text())["made_from"]["bounds"] == "around_mean"
+    more = {**settings, "credit_bounds": "separate", "output_dir": tmp_path / "study"}
+    more |= {"models": ["ensemble", "credit"], "methods": ["credit"]}
+    result = run_pipeline(PipelineConfig(**more))
+    assert (result.metrics.status == "ok").all()
+    done = json.loads((tmp_path / "study/steps/GFNet/credit/done.json").read_text())
+    assert "bounds" not in done["made_from"]
 
     # With a given baseline, DAPM is trained on the first ensemble member.
     given = np.load(steps / "baseline/arrays.npz")["probabilities"]

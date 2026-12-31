@@ -14,6 +14,7 @@ import numpy as np
 
 from .._base import available_methods, get_method
 from .._optional import require
+from ..ensemble.credit import CREDIT_BOUNDS
 from .comparison import DEFAULT_METHODS
 
 
@@ -168,6 +169,9 @@ class PipelineConfig:
         scikit-learn classifiers have ``baseline`` and ``ensemble``.
     epochs, batch_size, members, heads, credit_learning_rate
         Training settings. The defaults are those of the study.
+    credit_bounds
+        How the CREDIT student learns its bounds: ``around_mean`` builds them around its
+        class probabilities, ``separate`` gives them outputs of their own, as in the study.
     dapm_epochs, dapm_draws, dapm_unlabelled
         Epochs of each DAPM stage, draws per sample, and the largest number of
         unlabelled samples it learns from.
@@ -210,6 +214,7 @@ class PipelineConfig:
     members: int = 5
     heads: int = 7
     credit_learning_rate: float = 3e-4
+    credit_bounds: str = "around_mean"
     dapm_epochs: int = 20
     dapm_draws: int = 30
     dapm_unlabelled: int = 20000
@@ -243,6 +248,8 @@ class PipelineConfig:
             raise ValueError("alpha must be a number between 0 and 1")
         if self.scaling not in SCALINGS:
             raise ValueError(f"scaling must be one of {SCALINGS}")
+        if self.credit_bounds not in CREDIT_BOUNDS:
+            raise ValueError(f"credit_bounds must be one of {CREDIT_BOUNDS}")
         if len(self.percentiles) != 2 or not (
             0 <= self.percentiles[0] < self.percentiles[1] <= 100
         ):

@@ -18,6 +18,7 @@ import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
 
+from ..ensemble.credit import CREDIT_BOUNDS
 from .backbones import build_model
 
 BATCH_SIZE = 128
@@ -203,13 +204,54 @@ def member_probabilities(models, x, batch_size=1024):
     return np.stack([m.predict(x, batch_size=batch_size, verbose=0) for m in models])
 
 
-def credit_student(name, input_shape, num_classes):
+@keras.utils.register_keras_serializable("clauq")
+class BoundAroundMean(layers.Layer):
+    """A lower or upper bound that cannot cross the class probabilities.
+
+    Takes p_star and a share from 0 to 1. The lower bound is that share of p_star, the
+    upper bound adds that share of the room up to 1. No gradient goes back to p_star,
+    so the bounds do not change the class probabilities they are built on.
+    """
+
+    def __init__(self, upper=False, **kwargs):
+        super().__init__(**kwargs)
+        self.upper = upper
+
+    def call(self, inputs):
+        p, share = inputs
+        p = tf.stop_gradient(p)
+        return p + (1 - p) * share if self.upper else p * share
+
+    def compute_output_shape(self, input_shape):
+        return input_shape[0]
+
+    def get_config(self):
+        return {**super().get_config(), "upper": self.upper}
+
+
+def credit_student(name, input_shape, num_classes, *, bounds="separate"):
     """CREDIT student: a fresh study backbone with four heads on its penultimate layer.
 
-    Heads are created in the study's order so its ``*_CREDIT_best.keras`` weights load.
+    bounds is ``separate`` (p_low and delta_p have their own outputs, as in the study)
+    or ``around_mean`` (p_low and p_high are built around p_star, see
+    :class:`BoundAroundMean`). The heads of ``separate`` are created in the study's order
+    so its ``*_CREDIT_best.keras`` weights load.
     """
+    if bounds not in CREDIT_BOUNDS:
+        raise ValueError(f"bounds must be one of {CREDIT_BOUNDS}")
     base = build_model(name, input_shape, num_classes)
     f = base.layers[-2].output
+    if bounds == "around_mean":
+        p_star = layers.Dense(num_classes, activation="softmax", name="p_star")(f)
+        outputs = {"p_star": p_star}
+        for key in ("p_low", "p_high"):
+            share = layers.Dense(
+                num_classes, activation="sigmoid", name=f"{key}_share"
+            )(f)
+            bound = BoundAroundMean(upper=key == "p_high", name=key)
+            outputs[key] = bound([p_star, share])
+        outputs["au"] = layers.Dense(1, activation="sigmoid", name="au")(f)
+        return keras.Model(base.input, outputs, name="CREDIT_Student")
     outputs = {
         "p_star": layers.Dense(num_classes, activation="softmax", name="p_star")(f),
         "delta_p": layers.Dense(num_classes, activation="sigmoid", name="delta_p")(f),
@@ -232,6 +274,7 @@ def train_credit(
     checkpoint=None,
     verbose=0,
     learning_rate=LEARNING_RATE,
+    bounds="separate",
 ):
     """Stage 04: distil ensemble targets into a CREDIT student.
 
@@ -240,29 +283,49 @@ def train_credit(
     squared error on p_low, delta_p and au (weight 0.5 each). AlexNet uses Adagrad
     at 0.01, the others Adam at learning_rate (3e-4; the study used 1e-4 on the scenes
     in :data:`CREDIT_LEARNING_RATE`). The best validation loss is restored.
+
+    With ``bounds="separate"``, the study's student, the lower bound of a class can stay
+    near 0 although the student predicts that class. ``bounds="around_mean"`` builds
+    both bounds around p_star and trains them with cross-entropy (weight 0.5 each).
     """
     x = np.asarray(x, np.float32)
     xv, tv = validation
-    keys = ("p_star", "p_low", "delta_p", "au")
+    if bounds == "around_mean":
+        targets, tv = (
+            {**t, "p_high": np.asarray(t["p_low"]) + np.asarray(t["delta_p"])}
+            for t in (targets, tv)
+        )
+        losses = {
+            "p_low": keras.losses.BinaryCrossentropy(),
+            "p_high": keras.losses.BinaryCrossentropy(),
+        }
+    else:
+        losses = {
+            "p_low": keras.losses.MeanSquaredError(),
+            "delta_p": keras.losses.MeanSquaredError(),
+        }
+    losses = {
+        "p_star": keras.losses.KLDivergence(),
+        **losses,
+        "au": keras.losses.MeanSquaredError(),
+    }
     seed_everything(seed)
     keras.backend.clear_session()
-    student = credit_student(name, x.shape[1:], num_classes)
+    student = credit_student(name, x.shape[1:], num_classes, bounds=bounds)
     student.compile(
         optimizer=keras.optimizers.Adagrad(learning_rate=0.01)
         if name == "AlexNet"
         else keras.optimizers.Adam(learning_rate=learning_rate),
-        loss={
-            "p_star": keras.losses.KLDivergence(),
-            "p_low": keras.losses.MeanSquaredError(),
-            "delta_p": keras.losses.MeanSquaredError(),
-            "au": keras.losses.MeanSquaredError(),
-        },
-        loss_weights={"p_star": 1.0, "p_low": 0.5, "delta_p": 0.5, "au": 0.5},
+        loss=losses,
+        loss_weights={k: 1.0 if k == "p_star" else 0.5 for k in losses},
     )
 
     def data(a, t, shuffle):
         ds = tf.data.Dataset.from_tensor_slices(
-            (np.asarray(a, np.float32), {k: np.asarray(t[k], np.float32) for k in keys})
+            (
+                np.asarray(a, np.float32),
+                {k: np.asarray(t[k], np.float32) for k in losses},
+            )
         )
         if shuffle:
             ds = ds.shuffle(1024, seed=seed)
@@ -294,6 +357,9 @@ def train_credit(
 
 
 def credit_predict(student, x, batch_size=BATCH_SIZE):
-    """Return the student's four outputs as NumPy arrays."""
+    """Return p_star, p_low, delta_p and au of a student as NumPy arrays."""
     out = student.predict(np.asarray(x, np.float32), batch_size=batch_size, verbose=0)
-    return {k: np.asarray(v) for k, v in out.items()}
+    out = {k: np.asarray(v) for k, v in out.items()}
+    if "p_high" in out:
+        out["delta_p"] = out.pop("p_high") - out["p_low"]
+    return out

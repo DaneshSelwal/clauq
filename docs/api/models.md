@@ -13,6 +13,7 @@ and [training the study models](../guide/training.md).
 ::: clauq.models.training.train_ensemble
 ::: clauq.models.training.member_probabilities
 ::: clauq.models.training.credit_student
+::: clauq.models.training.BoundAroundMean
 ::: clauq.models.training.train_credit
 ::: clauq.models.training.credit_predict
 

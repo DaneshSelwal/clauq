@@ -51,6 +51,9 @@ class Trainer:
         c, more = self.config, {"step": step}
         if step == "credit":
             more["learning_rate"] = c.credit_learning_rate
+            # Only noted if new: steps from before this setting stay valid.
+            if c.credit_bounds != "separate":
+                more["bounds"] = c.credit_bounds
             more["ensemble"] = self.members(name)[1]
         elif step == "multihead":
             more["heads"] = c.heads
@@ -226,6 +229,7 @@ class Trainer:
             batch_size=c.batch_size,
             seed=c.seed,
             learning_rate=c.credit_learning_rate,
+            bounds=c.credit_bounds,
         )
         self._keep(model, folder)
         # Join the outputs in one array, so that every sample is predicted once.
