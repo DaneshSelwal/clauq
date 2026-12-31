@@ -52,6 +52,22 @@ Both are trained with cross-entropy (weight 0.5 each), which also corrects an ou
 a valid credal set, and the predicted class is always in it, up to rounding. The gradient of the bounds stops at
 `p_star`. `credit_predict` returns the same four outputs for both kinds.
 
+Measured on 6,737 test pixels of DIAS (65 bands). Everything was decided on validation pixels, and the test pixels were
+evaluated once. AlexNet is the mean of three seeds, GFNet and ViT are one seed each.
+
+| Student | Accuracy | Coverage of the sets | Class 7 in its set | Mean set size |
+|---|---|---|---|---|
+| AlexNet, `separate` | 0.9987 | 0.9691 | 0.000 | 1.004 |
+| AlexNet, `around_mean` | 0.9989 | 0.9989 | 0.988 | 1.000 |
+| GFNet, `separate` | 0.9997 | 0.9997 | 1.000 | 1.000 |
+| GFNet, `around_mean` | 0.9997 | 0.9997 | 1.000 | 1.000 |
+| ViT, `separate` | 0.9999 | 0.9999 | 1.000 | 1.000 |
+| ViT, `around_mean` | 0.9990 | 0.9990 | 0.995 | 1.000 |
+
+The AlexNet fault appeared with all three seeds and is gone with all three. ViT made 7 errors instead of 1; one seed
+cannot tell whether that is chance. This is one scene, and almost every set holds one class, so the coverage here is
+the accuracy of the student.
+
 | | Default |
 |---|---|
 | `train_credit`, `credit_student` | `separate`: the study's recipe, and its saved weights load |
