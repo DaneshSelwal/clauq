@@ -5,6 +5,9 @@ import numpy as np
 from .._validation import probabilities
 from .credal import credal_sets
 
+# How a CREDIT student gives its bounds, see clauq.models.training.credit_student.
+CREDIT_BOUNDS = ("separate", "around_mean")
+
 
 def credit_targets(draws):
     """CREDIT distillation targets from member probabilities (members, samples, classes).

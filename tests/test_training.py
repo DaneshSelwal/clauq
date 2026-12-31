@@ -43,6 +43,58 @@ def test_study_training_recipes_run():
     assert out["p_star"].shape == (5, 3) and out["au"].shape == (5, 1)
 
 
+def test_credit_bounds_around_mean_cannot_contradict_the_prediction(tmp_path):
+    from tensorflow import keras
+
+    from clauq.ensemble import credit_targets, credit_uncertainty
+    from clauq.models.training import credit_predict, credit_student, train_credit
+
+    rng = np.random.default_rng(1)
+    x = rng.normal(0, 1, (48, 9, 9, 3)).astype("float32")
+    targets = credit_targets(rng.dirichlet(np.ones(4) / 4, (3, 48)))
+    path = tmp_path / "student.keras"
+    student = train_credit(
+        "GFNet",
+        x,
+        targets,
+        (x[:16], {k: v[:16] for k, v in targets.items()}),
+        4,
+        epochs=2,
+        batch_size=16,
+        checkpoint=path,
+        bounds="around_mean",
+    )
+    out = credit_predict(student, x)
+    assert set(out) == {"p_star", "p_low", "delta_p", "au"}
+    high = out["p_low"] + out["delta_p"]
+    assert (out["p_low"] >= 0).all() and (high <= 1 + 1e-6).all()
+    assert (out["p_low"] <= out["p_star"] + 1e-6).all()
+    assert (out["p_star"] <= high + 1e-6).all()
+    sets = credit_uncertainty(**out)["sets"]
+    assert sets[np.arange(48), out["p_star"].argmax(1)].all()
+
+    again = credit_predict(keras.models.load_model(path), x)
+    for k, v in out.items():
+        np.testing.assert_allclose(again[k], v, atol=1e-6)
+    with pytest.raises(ValueError, match="bounds"):
+        credit_student("GFNet", (9, 9, 3), 4, bounds="other")
+
+
+def test_credit_bounds_do_not_train_the_class_probabilities():
+    import tensorflow as tf
+
+    from clauq.models.training import BoundAroundMean
+
+    p, share = tf.constant([[0.2, 0.8]]), tf.constant([[0.5, 0.25]])
+    for upper, expected in ((False, [[0.1, 0.2]]), (True, [[0.6, 0.85]])):
+        with tf.GradientTape() as tape:
+            tape.watch([p, share])
+            bound = BoundAroundMean(upper=upper)([p, share])
+        np.testing.assert_allclose(bound, expected, atol=1e-6)
+        to_p, to_share = tape.gradient(bound, [p, share])
+        assert to_p is None and np.all(to_share.numpy() > 0)
+
+
 def test_credit_learning_rates_follow_the_study_notebooks():
     from clauq.models.training import CREDIT_LEARNING_RATE, LEARNING_RATE
 
