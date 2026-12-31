@@ -21,6 +21,12 @@ domain discriminator behind a gradient-reversal layer (Ganin and Lempitsky, 2015
 towards features the discriminator cannot separate. Each KL term is the divergence of \(q(z\mid x)\) from
 \(\mathcal N(0, I)\).
 
+The encoder's log-variance has an upper limit, `max_logvar=10`. Without it, a backbone with large activations gives
+the untrained encoder log-variances of 30 to 125 (seen with AlexNet on DIAS); their exponential dominates the loss or
+overflows, and whether the training survives depends on the seed. The study had no limit: `max_logvar=None` gives its
+network, and models saved without this setting are loaded without the limit. If the loss is no longer finite, `fit`
+raises `FloatingPointError`.
+
 ## Stage 2: label diffusion
 
 A conditional denoiser \(\epsilon_\theta(z, y_t, g(\mu), t)\) is trained on one-hot labels \(y_0\). The

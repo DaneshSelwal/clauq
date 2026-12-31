@@ -6,6 +6,44 @@ import pytest
 pytest.importorskip("tensorflow")
 
 
+def test_large_features_do_not_overflow(tmp_path):
+    import json
+
+    from tensorflow import keras
+
+    from clauq.models.dapm import DAPM
+
+    rng = np.random.default_rng(0)
+    y = np.arange(192) % 3
+    x = rng.normal(0, 0.3, (192, 5, 5, 4)).astype("float32")
+    x[..., 0] += 2 * y[:, None, None]
+    inp = keras.Input((5, 5, 4))
+    keras.utils.set_random_seed(0)
+    h = keras.layers.Rescaling(1000.0)(keras.layers.Flatten()(inp))
+    h = keras.layers.Dense(16, activation="relu")(h)
+    backbone = keras.Model(inp, keras.layers.Dense(3, activation="softmax")(h))
+    fit = {"stage1_epochs": 3, "stage2_epochs": 1, "batch_size": 32, "verbose": False}
+
+    with pytest.raises(FloatingPointError, match="stage 1: the loss is not finite"):
+        DAPM(backbone, 3, max_logvar=None).fit(x, y, x, **fit)
+
+    model = DAPM(backbone, 3).fit(x, y, x, **fit)
+    assert "max_logvar" in model.get_params(deep=False) and repr(model)
+    for rows in model.history_.values():
+        assert np.isfinite([list(row.values()) for row in rows]).all()
+    logvar = model.encoder(1e3 * rng.random((8, 16), dtype="float32"))[1].numpy()
+    assert logvar.max() <= 10
+    assert np.isfinite(model.sample(x[:4], 2, seed=0)).all()
+
+    # A model saved before there was a limit is loaded without one.
+    model.save(tmp_path, "new")
+    assert DAPM.load(backbone, tmp_path, "new").config["max_logvar"] == 10
+    config = json.loads((tmp_path / "new_dapm_full_config.json").read_text())
+    del config["max_logvar"]
+    old = DAPM.load(backbone, tmp_path, "new", config=config)
+    assert old.config["max_logvar"] is None
+
+
 def test_dapm_trains_saves_loads_and_samples(tmp_path):
     from tensorflow import keras
 
