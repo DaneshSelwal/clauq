@@ -11,6 +11,10 @@
   pixel. The encoder's log-variance is now limited to `max_logvar=10`. Saved models are loaded as they were trained.
   `DAPM.fit` raises an error if the loss is not finite, and a run no longer saves a training step with values that are
   not finite.
+* Fixed: a CREDIT student could learn a lower bound of 0 for a rare class that it predicts well, so that the class was
+  never in a credal set. `train_credit(bounds="around_mean")` builds both bounds around the class probabilities and
+  trains them with cross-entropy. A full run (`clauq-run settings.yaml`) does this by default;
+  `credit_bounds: separate` gives the study's student. `train_credit` itself still defaults to the study's student.
 * New extras: `clauq[report]` (pandas, openpyxl, matplotlib, PyYAML) and `clauq[all]` (also TensorFlow). The core still
   needs only NumPy, SciPy and scikit-learn. `clauq-run file.npz` works as before.
 * Every dependency has an upper version limit, so pip does not install a release that was not tested. NumPy stays

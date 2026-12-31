@@ -76,7 +76,7 @@ shows the error.
 |---|---|---|
 | `baseline` | the network | `lac`, `aps`, `raps`, `saps`, `class_conditional`, `clustered`, `rc3p`, `sacp`, `smoothed` |
 | `ensemble` | `members` networks with different seeds | `ensemble` (entropy split, credal sets), `flip_rate` |
-| `credit` | a CREDIT student of the ensemble | `credit` |
+| `credit` | a CREDIT student of the ensemble ([bounds](../methods/credal.md#bounds-that-agree-with-the-prediction): `credit_bounds`) | `credit` |
 | `multihead` | one network with `heads` outputs | `multi_cp` |
 | `dapm` | DAPM on the frozen baseline | those of `baseline`, and `flip_rate` and `ensemble` on its draws |
 
