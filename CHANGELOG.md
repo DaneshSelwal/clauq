@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2027-01-02)
+
+Released on GitHub only. PyPI still has 0.3.0.
 
 * New: `clauq-run settings.yaml` goes from the data files to an Excel file in one command: it loads the data, splits
   once, scales, trains the networks, runs all methods on the same split and writes tables, maps and the workbook.

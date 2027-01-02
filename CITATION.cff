@@ -9,7 +9,7 @@ authors:
     given-names: Mahesh
 repository-code: https://github.com/DaneshSelwal/clauq
 license: Apache-2.0
-version: "0.3.0"
+version: "0.4.0"
 url: https://daneshselwal.github.io/clauq/
 keywords:
   - conformal prediction

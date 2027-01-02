@@ -3,11 +3,12 @@
 clauq needs Python 3.10 or newer. The core depends only on NumPy, SciPy and scikit-learn.
 
 ```sh
-python -m pip install clauq
+python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq@v0.4.0"
 ```
 
-Releases are on [PyPI](https://pypi.org/project/clauq/) and as wheels on
-[GitHub releases](https://github.com/DaneshSelwal/clauq/releases). For the latest unreleased code:
+Version 0.4.0 is on [GitHub releases](https://github.com/DaneshSelwal/clauq/releases) only.
+`pip install clauq` gives 0.3.0 from [PyPI](https://pypi.org/project/clauq/), without the `report` and `all` extras
+and the full run from data to Excel. For the latest unreleased code:
 
 ```sh
 python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
@@ -23,7 +24,7 @@ python -m pip install "clauq @ git+https://github.com/DaneshSelwal/clauq"
 | `dev` | pytest, ruff, MkDocs, build, twine | tests, lint and this website |
 
 ```sh
-python -m pip install "clauq[all]"
+python -m pip install "clauq[all] @ git+https://github.com/DaneshSelwal/clauq@v0.4.0"
 ```
 
 Each dependency also has an upper version limit: the newest release series that passed the tests. pip therefore does
