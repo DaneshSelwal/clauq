@@ -22,4 +22,5 @@ does not repeat itself exactly; `tools/parity/repeat.py` measures that.
 ## Releasing
 
 Update `src/clauq/_version.py` and `CHANGELOG.md`, then push a tag `vX.Y.Z`. The release workflow builds the
-sdist and wheel, tests them, attaches them to a GitHub release and publishes to PyPI by trusted publishing.
+sdist and wheel, tests them and attaches them to a GitHub release. It does not publish to PyPI. To do that, run the
+workflow by hand on the tag with `publish_to_pypi` ticked.

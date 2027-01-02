@@ -4,7 +4,7 @@ One settings file and one command do everything: load the data, split it once, s
 methods on the same split, and write tables, maps and an Excel file.
 
 ```sh
-python -m pip install "clauq[all]"
+python -m pip install "clauq[all] @ git+https://github.com/DaneshSelwal/clauq@v0.4.0"
 ```
 
 `clauq[report]` is enough without TensorFlow, for scikit-learn classifiers or saved probabilities.

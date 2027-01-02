@@ -28,9 +28,11 @@ guarantee is checked by Monte-Carlo tests.
 ## Install
 
 ```bash
-pip install clauq            # core
-pip install "clauq[all]"     # + TensorFlow study models, Excel and maps
+pip install "clauq @ git+https://github.com/DaneshSelwal/clauq@v0.4.0"        # core
+pip install "clauq[all] @ git+https://github.com/DaneshSelwal/clauq@v0.4.0"   # + TensorFlow study models, Excel and maps
 ```
+
+Version 0.4.0 is on GitHub only. `pip install clauq` gives 0.3.0, without the full run from data to Excel.
 
 The core needs only NumPy, SciPy and scikit-learn ([installation](https://daneshselwal.github.io/clauq/guide/installation/)).
 
